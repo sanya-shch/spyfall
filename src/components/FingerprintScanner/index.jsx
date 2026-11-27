@@ -2,7 +2,7 @@ import React from "react";
 
 import "./style.css";
 
-const FingerprintScanner = ({}) => {
+const FingerprintScanner = () => {
   return <div className="loader"></div>;
 };
 

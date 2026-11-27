@@ -105,21 +105,21 @@ function VotingModal({
       message: !isVotingOver
         ? "Voting failed"
         : isVotingOver && spyUid.includes(exhibitedUid)
-        ? spyUid.includes(uuid)
-          ? "You are exposed."
-          : "Spy exposed."
-        : spyUid.includes(uuid)
-        ? "The players made a mistake."
-        : "Unfortunately, this player is not a spy.",
+          ? spyUid.includes(uuid)
+            ? "You are exposed."
+            : "Spy exposed."
+          : spyUid.includes(uuid)
+            ? "The players made a mistake."
+            : "Unfortunately, this player is not a spy.",
       type: !isVotingOver
         ? "danger"
         : isVotingOver && spyUid.includes(exhibitedUid)
-        ? spyUid.includes(uuid)
-          ? "danger"
-          : "success"
-        : spyUid.includes(uuid)
-        ? "success"
-        : "danger",
+          ? spyUid.includes(uuid)
+            ? "danger"
+            : "success"
+          : spyUid.includes(uuid)
+            ? "success"
+            : "danger",
     });
 
     if (!isSpy && isVotingOver && spyUid.includes(exhibitedUid)) {

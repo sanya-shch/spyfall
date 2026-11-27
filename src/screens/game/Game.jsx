@@ -513,11 +513,15 @@ const Game = () => {
           </Suspense>
         )}
 
-      {ongoingGame && !isMidGamePlayer && !showJoinForm && isInGame && !banned && (
-        <Suspense fallback={<Loader isFullScreen={false} />}>
-          <GameCard isSpy={isSpy} locationData={gameData?.location} />
-        </Suspense>
-      )}
+      {ongoingGame &&
+        !isMidGamePlayer &&
+        !showJoinForm &&
+        isInGame &&
+        !banned && (
+          <Suspense fallback={<Loader isFullScreen={false} />}>
+            <GameCard isSpy={isSpy} locationData={gameData?.location} />
+          </Suspense>
+        )}
 
       {gameData && !banned && (
         <Suspense fallback={<Loader isFullScreen={false} />}>

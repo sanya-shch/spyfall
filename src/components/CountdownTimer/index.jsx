@@ -31,13 +31,13 @@ function flip(flipCard, newNumber) {
   topFlip.textContent = startNumber;
   bottomFlip.textContent = newNumber;
 
-  topFlip.addEventListener("animationstart", (e) => {
+  topFlip.addEventListener("animationstart", () => {
     topHalf.textContent = newNumber;
   });
-  topFlip.addEventListener("animationend", (e) => {
+  topFlip.addEventListener("animationend", () => {
     topFlip.remove();
   });
-  bottomFlip.addEventListener("animationend", (e) => {
+  bottomFlip.addEventListener("animationend", () => {
     bottomHalf.textContent = newNumber;
     bottomFlip.remove();
   });

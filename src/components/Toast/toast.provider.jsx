@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo } from "react";
 
-import { ToastContext } from "./toast.context.js";
+import { ToastContext } from "./toast.context";
 import Toast from "./Toast";
 
 function ToastProvider(props) {
