@@ -18,17 +18,17 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "copy-to-clipboard": "3.3.3",
-    "firebase": "9.23.0",
     "react": "18.3.1",
     "react-dom": "18.3.1",
-    "react-router-dom": "6.30.1",
+    "react-router-dom": "^7.18.7",
     "trystero": "^0.27.0",
-    "uuid": "11.1.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.13",
+    "@types/node": "^26.6.11",
     "@types/react": "^18.3.32",
     "@types/react-dom": "^18.3.7",
     "@vitejs/plugin-react": "^6.3.0",

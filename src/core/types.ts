@@ -51,6 +51,8 @@ export interface Vote {
   readonly accusedId: PlayerId;
   readonly accuserId: PlayerId;
   readonly ballots: readonly BallotEntry[];
+  /** Missing ballots after this time fail the vote, so nobody can stall a game. */
+  readonly deadlineAt: number;
 }
 
 export type Stage =
@@ -144,6 +146,7 @@ export type Action =
       readonly locationId: string;
     })
   | (ActionBase & { readonly type: "timeUp" })
+  | (ActionBase & { readonly type: "closeVote" })
   | (ActionBase & { readonly type: "abortRound" });
 
 export const GAME_ERRORS = [

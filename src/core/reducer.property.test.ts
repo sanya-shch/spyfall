@@ -14,6 +14,7 @@ const KINDS = [
   ...Array<"vote">(7).fill("vote"),
   ...Array<"guess">(2).fill("guess"),
   ...Array<"timeUp">(2).fill("timeUp"),
+  "closeVote",
   ...Array<"join">(2).fill("join"),
   "leave",
   "kick",
@@ -131,6 +132,8 @@ function toAction(state: RoomState, s: Step, at: number): Action {
       return { type: "guessLocation", by, at, locationId: `loc-${s.n % 8}` };
     case "timeUp":
       return { type: "timeUp", by: state.hostId || pid(0), at };
+    case "closeVote":
+      return { type: "closeVote", by: state.hostId || pid(0), at };
     case "abort":
       return { type: "abortRound", by: state.hostId || pid(0), at };
     default:
@@ -178,6 +181,7 @@ function assertInvariants(prev: RoomState, next: RoomState) {
     for (const id of cast) expect(voters).toContain(id);
     // A complete ballot box must already have been resolved.
     expect(cast.length).toBeLessThan(voters.length);
+    expect(vote.deadlineAt).toBeGreaterThan(round.startedAt);
   }
 }
 
@@ -202,6 +206,8 @@ describe("reducer invariants (property based)", () => {
             expect(JSON.parse(JSON.stringify(next))).toEqual(next);
 
             reached.add(next.stage.phase);
+            for (const event of result.events)
+              reached.add(`event:${event.type}`);
             if (next.lastRound && next.lastRound !== state.lastRound) {
               reached.add(next.lastRound.end.kind);
             }
@@ -222,6 +228,7 @@ describe("reducer invariants (property based)", () => {
       "spyGuessedRight",
       "spyGuessedWrong",
       "cancelled",
+      "event:voteFailed",
     ]) {
       expect(
         reached.has(expected),

@@ -368,7 +368,7 @@ describe("the round clock", () => {
     intent(f, a, { type: "accuse", accusedId: b });
     await f.flush();
 
-    f.clock.advance(10 * 60_000 * 5); // far beyond the deadline
+    f.clock.advance(30_000); // the vote is open, the round clock is not running
     await f.flush();
     expect(f.view(HOST).phase).toBe("voting");
 
@@ -378,6 +378,35 @@ describe("the round clock", () => {
     await f.flush();
     expect(f.view(HOST).phase).toBe("playing");
 
+    f.clock.advance(598_999);
+    await f.flush();
+    expect(f.view(HOST).phase).toBe("playing");
+    f.clock.advance(1);
+    await f.flush();
+    expect(f.view(HOST).lastRound?.end.kind).toBe("timeUp");
+  });
+
+  it("fails a stalled vote on the host clock so a silent voter cannot block the game", async () => {
+    const f = await fixture(3);
+    const r = await startRound(f);
+    const [a, b, c] = r.participants as [string, string, string];
+    f.clock.advance(1_000);
+    intent(f, a, { type: "accuse", accusedId: b });
+    intent(f, c, { type: "castVote", ballot: "spy" });
+    await f.flush();
+    expect(f.view(HOST).phase).toBe("voting");
+
+    f.clock.advance(59_999);
+    await f.flush();
+    expect(f.view(HOST).phase).toBe("voting");
+
+    f.clock.advance(1);
+    await f.flush();
+    const snap = f.sessions.get(c)?.getSnapshot();
+    expect(snap?.view?.phase).toBe("playing");
+    expect(snap?.events.map((e) => e.type)).toEqual(["voteFailed"]);
+
+    // The round clock picked up where it paused, so the round still ends.
     f.clock.advance(598_999);
     await f.flush();
     expect(f.view(HOST).phase).toBe("playing");

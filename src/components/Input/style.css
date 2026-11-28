@@ -15,7 +15,7 @@
   transition: 0.5s;
 }
 
-.inputBox span {
+.inputBox label {
   position: absolute;
   left: 0;
   padding: 17px;
@@ -28,8 +28,8 @@
   user-select: none;
 }
 
-.inputBox input:valid ~ span,
-.inputBox input:focus ~ span {
+.inputBox input:valid ~ label,
+.inputBox input:focus ~ label {
   color: #00dfc4;
   transform: translateX(10px) translateY(-7px);
   font-size: 0.65em;
@@ -52,3 +52,7 @@
 /*  background: #00dfc4;*/
 /*  border-radius: 2px;*/
 /*}*/
+
+.inputBox input:focus-visible {
+  box-shadow: 0 0 0 3px rgba(0, 223, 196, 0.35);
+}

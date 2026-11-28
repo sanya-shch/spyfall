@@ -9,6 +9,7 @@ section.home {
 }
 
 section.home .main-title {
+  font-weight: 700;
   position: absolute;
   top: 20%;
   left: 50%;
@@ -44,6 +45,7 @@ section.home button.ns-btn:nth-of-type(2) {
 
 @media (max-width: 600px) {
   section.home .main-title {
+    font-weight: 700;
     font-size: 2.5rem;
   }
 }

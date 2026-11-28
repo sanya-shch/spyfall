@@ -1,0 +1,96 @@
+dialog.modal {
+  margin: auto;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #dcddd8;
+  max-width: min(520px, 100vw - 24px);
+  width: 100%;
+  overflow: visible;
+}
+
+dialog.modal::backdrop {
+  background-color: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(2px);
+}
+
+dialog.modal .modal-content {
+  background-color: #313131;
+  border-radius: 28px;
+  padding: 8px 8px 12px;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+}
+
+dialog.modal .modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 16px;
+  user-select: none;
+}
+
+dialog.modal .modal-header h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+dialog.modal .close-btn {
+  background: transparent;
+  border: none;
+  display: flex;
+  align-items: center;
+  padding: 6px;
+  cursor: pointer;
+  border-radius: 50%;
+}
+
+dialog.modal .close-btn svg {
+  fill: #dcddd8;
+  width: 22px;
+  height: 22px;
+}
+
+dialog.modal .close-btn:focus-visible {
+  outline: 3px solid #00dfc4;
+}
+
+dialog.modal .modal-body {
+  padding: 0 16px 8px;
+}
+
+dialog.modal .modal-description {
+  font-size: 1.15rem;
+  border-top: 1px solid #dcddd8;
+  border-bottom: 1px solid #dcddd8;
+  padding: 12px 0;
+  margin-bottom: 8px;
+}
+
+dialog.modal .modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+}
+
+dialog.modal .modal-actions .ripple-btn {
+  flex: 1 1 180px;
+  margin: 6px 0;
+}
+
+body:has(dialog.modal[open]) {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.modal[open] .modal-content {
+    animation: modal-in 0.18s ease-out;
+  }
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}

@@ -8,6 +8,8 @@ export const LIMITS = {
   maxRoundMs: 30 * 60_000,
   /** A running round is cancelled when fewer participants remain. */
   minPlayersToContinue: 3,
+  /** An open vote that is not completed in time fails (clock resumes). */
+  voteMs: 60_000,
   /** How many locations are shown on the spy sheet each round. */
   locationListSize: 30,
   maxLocationListSize: 100,

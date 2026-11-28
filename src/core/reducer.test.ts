@@ -266,6 +266,7 @@ describe("accuse and voting", () => {
       accusedId: pid(2),
       accuserId: pid(0),
       ballots: [],
+      deadlineAt: T0 + 1_000 + 60_000,
     });
   });
 
@@ -519,6 +520,59 @@ describe("timeUp and abortRound", () => {
         applyAction(lobbyOf(4), { type: "abortRound", by: pid(0), at: T0 })
       )
     ).toBe("wrongPhase");
+  });
+});
+
+describe("closeVote", () => {
+  const closeVote = (by: number, at: number): Action => ({
+    type: "closeVote",
+    by: pid(by),
+    at,
+  });
+
+  it("fails a stalled vote and resumes the clock with the remaining time", () => {
+    const stalled = run(
+      playingOf(4),
+      accuse(0, 1, T0 + 1_000),
+      castVote(0, "spy", T0 + 2_000)
+    );
+    const deadline = T0 + 1_000 + 60_000;
+    expect(expectError(applyAction(stalled, closeVote(0, deadline - 1)))).toBe(
+      "timeNotExpired"
+    );
+
+    const { state, events } = expectOk(
+      applyAction(stalled, closeVote(0, deadline))
+    );
+    expect(phaseOf(state)).toBe("playing");
+    expect(events.map((e) => e.type)).toEqual(["voteFailed"]);
+    expect(round(state).timer).toEqual({
+      status: "running",
+      deadlineAt: deadline + (ROUND - 1_000),
+    });
+    expect(Object.values(points(state)).every((p) => p === 0)).toBe(true);
+  });
+
+  it("is host-only and only while voting", () => {
+    const voting = run(playingOf(4), accuse(0, 1));
+    expect(expectError(applyAction(voting, closeVote(2, T0 + 10 ** 7)))).toBe(
+      "notHost"
+    );
+    expect(
+      expectError(applyAction(playingOf(4), closeVote(0, T0 + 10 ** 7)))
+    ).toBe("wrongPhase");
+  });
+
+  it("cannot be used to force a successful vote", () => {
+    const state = run(
+      playingOf(4),
+      accuse(0, 1),
+      castVote(0, "spy"),
+      castVote(2, "spy")
+    );
+    const closed = run(state, closeVote(0, T0 + 10 ** 7));
+    expect(phaseOf(closed)).toBe("playing");
+    expect(closed.lastRound).toBeNull();
   });
 });
 

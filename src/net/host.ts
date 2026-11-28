@@ -87,7 +87,7 @@ export async function createHostSession(
   const online = new Set<PlayerId>([selfId]);
   const buckets = new Map<string, TokenBucket>();
   const graceTimers = new Map<string, Cancel>();
-  let roundTimer: Cancel | null = null;
+  let phaseTimer: Cancel | null = null;
 
   const store = createStore({
     ...initialSnapshot,
@@ -130,22 +130,40 @@ export async function createHostSession(
     });
   }
 
-  // --- the round clock -------------------------------------------------------
+  // --- the phase clock -------------------------------------------------------
 
-  function scheduleRoundTimer() {
-    roundTimer?.();
-    roundTimer = null;
-    if (closed || state.stage.phase !== "playing") return;
-    const { timer } = state.stage.round;
-    if (timer.status !== "running") return;
+  /**
+   * One timer for whatever is time-bound right now: the round while playing,
+   * the ballot box while voting. The host's own clock decides both, so neither
+   * a missing spy nor a silent voter can stall the game.
+   */
+  function schedulePhaseTimer() {
+    phaseTimer?.();
+    phaseTimer = null;
+    if (closed) return;
 
-    const delay = Math.max(0, timer.deadlineAt - clock.now());
-    roundTimer = clock.setTimeout(() => {
-      roundTimer = null;
-      const error = apply({ type: "timeUp", by: selfId, at: clock.now() });
-      // Timers may fire a hair early; try again for the remainder.
-      if (error === "timeNotExpired") scheduleRoundTimer();
-    }, delay);
+    const { stage } = state;
+    let deadline: number;
+    let action: "timeUp" | "closeVote";
+    if (stage.phase === "playing" && stage.round.timer.status === "running") {
+      deadline = stage.round.timer.deadlineAt;
+      action = "timeUp";
+    } else if (stage.phase === "voting") {
+      deadline = stage.vote.deadlineAt;
+      action = "closeVote";
+    } else {
+      return;
+    }
+
+    phaseTimer = clock.setTimeout(
+      () => {
+        phaseTimer = null;
+        const error = apply({ type: action, by: selfId, at: clock.now() });
+        // Timers may fire a hair early; try again for the remainder.
+        if (error === "timeNotExpired") schedulePhaseTimer();
+      },
+      Math.max(0, deadline - clock.now())
+    );
   }
 
   // --- the one place state changes -------------------------------------------
@@ -154,7 +172,7 @@ export async function createHostSession(
     const result = applyAction(state, action);
     if (!result.ok) return result.error;
     state = result.state;
-    scheduleRoundTimer();
+    schedulePhaseTimer();
     publish(result.events);
     return null;
   }
@@ -314,7 +332,7 @@ export async function createHostSession(
     for (const id of online) {
       if (id !== selfId) send(id, { v: PROTOCOL_VERSION, t: "closed" });
     }
-    roundTimer?.();
+    phaseTimer?.();
     for (const cancel of graceTimers.values()) cancel();
     graceTimers.clear();
     for (const off of unsubscribers) off();

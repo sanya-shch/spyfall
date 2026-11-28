@@ -51,7 +51,8 @@ Guest → host: `join {name}`, `intent {…}`, `ping {n}`. Host → guest:
 - Intents carry **no identity, time or deal**: schemas are strict, so
   `by`/`at`/`deal` are rejected. The host stamps identity from the transport,
   time from its clock, and draws the deal itself.
-- `timeUp` is not an intent. Only the host's own clock ends a round.
+- `timeUp` and `closeVote` are not intents. Only the host's own clock ends a
+  round or a stalled vote.
 - `state` messages are ordered by `seq`; guests drop anything not newer. A
   rejoin resets the sequence.
 - Every guest message is rate limited (token bucket, 40 burst / 20 per second),

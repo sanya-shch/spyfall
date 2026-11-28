@@ -12,6 +12,8 @@ is injected, and every result is plain JSON.
 - Clock: 10 minutes, paused while a vote is open.
 - Anyone may accuse another player. Everyone except the accused votes.
   The vote only succeeds if it is **unanimous**; otherwise the clock resumes.
+  A vote open for 60 seconds fails on its own (silent voters count as "not a
+  spy"), so nobody can stall the game.
 - A spy may guess the location at any time during play.
 
 | Outcome                              | Points                              |
@@ -27,6 +29,7 @@ is injected, and every result is plain JSON.
 
 - With two spies a wrong guess no longer hands the _other spy_ a point, and a
   spy who accuses (and catches) their partner gets no accuser bonus.
+- A stalled vote closes after 60 s instead of freezing the round clock forever.
 - Time-up, vote results and guesses are resolved once, by the host, instead of
   by whichever client happened to notice first.
 - Players who join mid-round wait for the next round and cannot vote.
@@ -43,7 +46,7 @@ stateDiagram-v2
     [*] --> lobby
     lobby --> playing: startRound (host, enough players)
     playing --> voting: accuse (clock pauses)
-    voting --> playing: vote not unanimous / accuser or accused left (clock resumes)
+    voting --> playing: vote not unanimous, vote timed out (closeVote), accuser or accused left (clock resumes)
     voting --> lobby: unanimous vote scores the round
     playing --> lobby: timeUp / spy guesses / abortRound / round cancelled
     voting --> lobby: abortRound / round cancelled

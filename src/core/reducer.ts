@@ -412,7 +412,12 @@ export function applyAction(state: RoomState, action: Action): ActionResult {
       if (round.timer.status === "running" && at >= round.timer.deadlineAt) {
         return fail("timeExpired");
       }
-      const vote: Vote = { accusedId, accuserId: by, ballots: [] };
+      const vote: Vote = {
+        accusedId,
+        accuserId: by,
+        ballots: [],
+        deadlineAt: at + LIMITS.voteMs,
+      };
       return commit(
         state,
         {
@@ -490,6 +495,15 @@ export function applyAction(state: RoomState, action: Action): ActionResult {
       const awards = new Map<PlayerId, number>();
       for (const id of spiesIn(round)) awards.set(id, SCORING.spyTimeUp);
       return finishRound(state, round, { kind: "timeUp" }, awards, at);
+    }
+
+    case "closeVote": {
+      if (by !== state.hostId) return fail("notHost");
+      if (state.stage.phase !== "voting") return fail("wrongPhase");
+      const { round, vote } = state.stage;
+      if (at < vote.deadlineAt) return fail("timeNotExpired");
+      // Voters who stayed silent count as "not a spy": the vote cannot succeed.
+      return resumePlaying(state, round, at, [{ type: "voteFailed", vote }]);
     }
 
     case "abortRound": {

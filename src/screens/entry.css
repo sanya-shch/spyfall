@@ -1,0 +1,68 @@
+section.entry-page {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  background-color: #313131;
+  color: #dcddd8;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 120px 16px 40px;
+}
+
+section.entry-page h1.game-title {
+  position: absolute;
+  top: 10%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 4rem;
+  color: #dcddd8;
+  padding: 20px 40px;
+  user-select: none;
+  cursor: pointer;
+  background: none;
+  border: none;
+  font-weight: 700;
+  font-family: "Poppins", sans-serif !important;
+}
+
+section.entry-page h1.game-title:focus-visible {
+  outline: 3px solid #00dfc4;
+}
+
+section.entry-page form {
+  display: flex;
+  align-items: center;
+}
+
+section.entry-page .stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+section.entry-page .info {
+  margin-top: 20px;
+  min-height: 25px;
+  font-style: italic;
+  text-align: center;
+}
+
+section.entry-page .info.error {
+  color: #ff6b73;
+}
+
+section.entry-page a {
+  color: #00dfc4;
+}
+
+@media (max-width: 600px) {
+  section.entry-page h1.game-title {
+    font-size: 2.5rem;
+  }
+  section.entry-page form {
+    flex-direction: column;
+  }
+}
