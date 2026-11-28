@@ -1,0 +1,338 @@
+import {
+  type Action,
+  type Deal,
+  type GameError,
+  type GameEvent,
+  type LocationRef,
+  type PlayerId,
+  type Rng,
+  type RoomSettings,
+  type RoomState,
+  applyAction,
+  createDeal,
+  createRoom,
+  projectFor,
+} from "../core";
+import type { Cancel, Clock } from "./clock";
+import {
+  GuestMessageSchema,
+  type HostMessage,
+  type Intent,
+  PROTOCOL_VERSION,
+} from "./protocol";
+import { createTokenBucket, type TokenBucket } from "./rate-limit";
+import {
+  type Session,
+  type SessionSnapshot,
+  createStore,
+  initialSnapshot,
+} from "./session";
+import type { HostTransport } from "./transport";
+
+export interface HostSessionOptions {
+  readonly transport: HostTransport;
+  readonly clock: Clock;
+  /** Use a crypto RNG in production. */
+  readonly rng: Rng;
+  readonly pool: readonly LocationRef[];
+  readonly code: string;
+  readonly hostName: string;
+  readonly settings?: Partial<RoomSettings>;
+  /** How long a dropped player keeps their seat before being removed. */
+  readonly graceMs?: number;
+  /** Per-guest message budget: burst size and sustained rate. */
+  readonly rateLimit?: { readonly burst: number; readonly perSecond: number };
+}
+
+export interface HostSession extends Session {
+  /** The authoritative state, secrets included. For tests and debugging only. */
+  getAuthoritativeState(): RoomState;
+  /** Shareable id for the invite link. */
+  readonly roomId: string;
+}
+
+const DEFAULT_GRACE_MS = 30_000;
+const DEFAULT_RATE = { burst: 40, perSecond: 20 } as const;
+
+/**
+ * The authority of a room. It is the only place that holds the full
+ * `RoomState`: guests send intents, the host validates them with the pure
+ * reducer and sends every player *their own* view. It also owns the round
+ * clock, so a round ends exactly once and never depends on a guest's tab.
+ *
+ * Invariant: `state.hostId` is always the hosting transport's own id. The host
+ * leaving the game ends the room instead of migrating the authority.
+ */
+export async function createHostSession(
+  options: HostSessionOptions
+): Promise<HostSession> {
+  const { transport, clock, rng, pool } = options;
+  const { selfId, roomId } = await transport.ready;
+  const graceMs = options.graceMs ?? DEFAULT_GRACE_MS;
+  const rate = options.rateLimit ?? DEFAULT_RATE;
+
+  const created = createRoom({
+    code: options.code,
+    hostId: selfId,
+    hostName: options.hostName,
+    ...(options.settings ? { settings: options.settings } : {}),
+  });
+  if (!created.ok) throw new Error(`cannot create room: ${created.error}`);
+
+  let state: RoomState = created.state;
+  let seq = 0;
+  let closed = false;
+  let rejections = 0;
+
+  const online = new Set<PlayerId>([selfId]);
+  const buckets = new Map<string, TokenBucket>();
+  const graceTimers = new Map<string, Cancel>();
+  let roundTimer: Cancel | null = null;
+
+  const store = createStore({
+    ...initialSnapshot,
+    status: "joined",
+    view: projectFor(state, selfId),
+    online: [selfId],
+  });
+
+  // --- outgoing --------------------------------------------------------------
+
+  const send = (to: string, message: HostMessage) =>
+    transport.sendToGuest(to, message);
+
+  const isPlayer = (id: string) => state.players.some((p) => p.id === id);
+
+  function stateMessage(to: string, events: readonly GameEvent[]): HostMessage {
+    return {
+      v: PROTOCOL_VERSION,
+      t: "state",
+      seq,
+      hostNow: clock.now(),
+      online: [...online].filter(isPlayer),
+      view: projectFor(state, to),
+      events: [...events],
+    };
+  }
+
+  /** Pushes the new state to everyone who is seated and connected. */
+  function publish(events: readonly GameEvent[] = []) {
+    seq += 1;
+    for (const id of online) {
+      if (id !== selfId && isPlayer(id)) send(id, stateMessage(id, events));
+    }
+    const previous = store.get();
+    store.set({
+      view: projectFor(state, selfId),
+      online: [...online].filter(isPlayer),
+      events,
+      eventSeq: events.length > 0 ? previous.eventSeq + 1 : previous.eventSeq,
+    });
+  }
+
+  // --- the round clock -------------------------------------------------------
+
+  function scheduleRoundTimer() {
+    roundTimer?.();
+    roundTimer = null;
+    if (closed || state.stage.phase !== "playing") return;
+    const { timer } = state.stage.round;
+    if (timer.status !== "running") return;
+
+    const delay = Math.max(0, timer.deadlineAt - clock.now());
+    roundTimer = clock.setTimeout(() => {
+      roundTimer = null;
+      const error = apply({ type: "timeUp", by: selfId, at: clock.now() });
+      // Timers may fire a hair early; try again for the remainder.
+      if (error === "timeNotExpired") scheduleRoundTimer();
+    }, delay);
+  }
+
+  // --- the one place state changes -------------------------------------------
+
+  function apply(action: Action): GameError | null {
+    const result = applyAction(state, action);
+    if (!result.ok) return result.error;
+    state = result.state;
+    scheduleRoundTimer();
+    publish(result.events);
+    return null;
+  }
+
+  function makeDeal(): Deal {
+    try {
+      return createDeal({
+        playerIds: state.players.map((p) => p.id),
+        spyCount: state.settings.spyCount,
+        pool,
+        rng,
+      });
+    } catch {
+      // Not enough players or an empty pool: let the reducer name the error.
+      const fallback = pool[0] ?? { id: "none", title: "none" };
+      return { spyIds: [], location: fallback, locationList: [fallback] };
+    }
+  }
+
+  function toAction(by: PlayerId, intent: Intent, at: number): Action {
+    switch (intent.type) {
+      case "leave":
+      case "abortRound":
+        return { type: intent.type, by, at };
+      case "kick":
+        return { type: "kick", by, at, target: intent.target };
+      case "updateSettings":
+        return {
+          type: "updateSettings",
+          by,
+          at,
+          settings: {
+            ...(intent.settings.spyCount !== undefined
+              ? { spyCount: intent.settings.spyCount }
+              : {}),
+            ...(intent.settings.roundMs !== undefined
+              ? { roundMs: intent.settings.roundMs }
+              : {}),
+          },
+        };
+      case "startRound":
+        return { type: "startRound", by, at, deal: makeDeal() };
+      case "accuse":
+        return { type: "accuse", by, at, accusedId: intent.accusedId };
+      case "castVote":
+        return { type: "castVote", by, at, ballot: intent.ballot };
+      case "guessLocation":
+        return { type: "guessLocation", by, at, locationId: intent.locationId };
+    }
+  }
+
+  function reject(to: PlayerId, error: GameError) {
+    if (to === selfId) {
+      rejections += 1;
+      store.set({ rejection: { error, n: rejections } });
+    } else {
+      send(to, { v: PROTOCOL_VERSION, t: "rejected", error });
+    }
+  }
+
+  function handleIntent(by: PlayerId, intent: Intent) {
+    if (by === selfId && intent.type === "leave") {
+      void close();
+      return;
+    }
+    const error = apply(toAction(by, intent, clock.now()));
+    if (error) return reject(by, error);
+
+    if (intent.type === "leave") {
+      send(by, { v: PROTOCOL_VERSION, t: "left" });
+    } else if (intent.type === "kick") {
+      send(intent.target, { v: PROTOCOL_VERSION, t: "kicked" });
+      transport.ban(intent.target);
+    }
+  }
+
+  // --- incoming --------------------------------------------------------------
+
+  const bucketFor = (id: string) => {
+    let bucket = buckets.get(id);
+    if (!bucket) {
+      bucket = createTokenBucket(clock, rate.burst, rate.perSecond);
+      buckets.set(id, bucket);
+    }
+    return bucket;
+  };
+
+  const unsubscribers = [
+    transport.onGuestMessage((from, raw) => {
+      if (closed || !bucketFor(from).take()) return;
+      const parsed = GuestMessageSchema.safeParse(raw);
+      if (!parsed.success) return;
+      const message = parsed.data;
+
+      switch (message.t) {
+        case "ping":
+          send(from, {
+            v: PROTOCOL_VERSION,
+            t: "pong",
+            n: message.n,
+            hostNow: clock.now(),
+          });
+          return;
+
+        case "join": {
+          const error = apply({
+            type: "join",
+            by: from,
+            at: clock.now(),
+            name: message.name,
+          });
+          if (error) return reject(from, error);
+          // A rejoin changes nothing in the room, but the guest still needs
+          // the current state, so answer explicitly.
+          if (isPlayer(from)) send(from, stateMessage(from, []));
+          return;
+        }
+
+        case "intent":
+          handleIntent(from, message.intent);
+          return;
+      }
+    }),
+
+    transport.onGuestJoin((userId) => {
+      online.add(userId);
+      graceTimers.get(userId)?.();
+      graceTimers.delete(userId);
+      if (!closed && isPlayer(userId)) publish();
+    }),
+
+    transport.onGuestLeave((userId) => {
+      online.delete(userId);
+      buckets.delete(userId);
+      if (closed || !isPlayer(userId)) return;
+      publish();
+      graceTimers.get(userId)?.();
+      graceTimers.set(
+        userId,
+        clock.setTimeout(() => {
+          graceTimers.delete(userId);
+          if (!online.has(userId) && isPlayer(userId)) {
+            apply({ type: "leave", by: userId, at: clock.now() });
+          }
+        }, graceMs)
+      );
+    }),
+
+    transport.onError((error) => {
+      store.set({ error: `${error.code}: ${error.message}` });
+    }),
+  ];
+
+  async function close() {
+    if (closed) return;
+    closed = true;
+    for (const id of online) {
+      if (id !== selfId) send(id, { v: PROTOCOL_VERSION, t: "closed" });
+    }
+    roundTimer?.();
+    for (const cancel of graceTimers.values()) cancel();
+    graceTimers.clear();
+    for (const off of unsubscribers) off();
+    store.set({ status: "closed" });
+    await transport.close();
+  }
+
+  return {
+    roomId,
+    getSnapshot: store.get,
+    subscribe: store.subscribe,
+    send: (intent) => {
+      if (!closed) handleIntent(selfId, intent);
+    },
+    hostNow: () => clock.now(),
+    getAuthoritativeState: () => state,
+    close,
+  };
+}
+
+export type { SessionSnapshot };

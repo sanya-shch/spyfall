@@ -146,27 +146,30 @@ export type Action =
   | (ActionBase & { readonly type: "timeUp" })
   | (ActionBase & { readonly type: "abortRound" });
 
-export type GameError =
-  | "invalidRoom"
-  | "invalidPlayerId"
-  | "invalidName"
-  | "nameTaken"
-  | "roomFull"
-  | "banned"
-  | "notAPlayer"
-  | "notParticipant"
-  | "notHost"
-  | "notSpy"
-  | "wrongPhase"
-  | "notEnoughPlayers"
-  | "invalidDeal"
-  | "invalidTarget"
-  | "invalidSettings"
-  | "accusedCannotVote"
-  | "alreadyVoted"
-  | "unknownLocation"
-  | "timeExpired"
-  | "timeNotExpired";
+export const GAME_ERRORS = [
+  "invalidRoom",
+  "invalidPlayerId",
+  "invalidName",
+  "nameTaken",
+  "roomFull",
+  "banned",
+  "notAPlayer",
+  "notParticipant",
+  "notHost",
+  "notSpy",
+  "wrongPhase",
+  "notEnoughPlayers",
+  "invalidDeal",
+  "invalidTarget",
+  "invalidSettings",
+  "accusedCannotVote",
+  "alreadyVoted",
+  "unknownLocation",
+  "timeExpired",
+  "timeNotExpired",
+] as const;
+
+export type GameError = (typeof GAME_ERRORS)[number];
 
 /** Facts for the UI (toasts, sounds). They never drive game logic. */
 export type GameEvent =

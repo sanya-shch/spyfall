@@ -26,10 +26,17 @@ export const isValidRoomCode = (code: string): boolean =>
   ROOM_CODE_RE.test(code);
 
 /**
- * Player ids come from untrusted peers. The pattern is deliberately narrow:
- * it starts with an alphanumeric so `__proto__` and friends never match.
+ * Player ids are Trystero `userId`s: 22-char base64url strings that are
+ * cryptographically bound to the sender, so they may start with `_` or `-`.
+ * The pattern stays narrow and a few prototype-key names are rejected outright
+ * as defence in depth (per-player data is never stored in plain objects anyway).
  */
-const PLAYER_ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{7,63}$/;
+const PLAYER_ID_RE = /^[A-Za-z0-9_-]{8,64}$/;
+const RESERVED_IDS: ReadonlySet<string> = new Set([
+  "__proto__",
+  "constructor",
+  "prototype",
+]);
 
 export const isValidPlayerId = (id: unknown): id is string =>
-  typeof id === "string" && PLAYER_ID_RE.test(id);
+  typeof id === "string" && PLAYER_ID_RE.test(id) && !RESERVED_IDS.has(id);
