@@ -1,7 +1,8 @@
 import { useEffect, useRef } from "react";
 
+import { describeRoundEnd, errorText } from "../../app/text";
 import { useToast } from "../../app/toast";
-import { describeRoundEnd, gameErrorText } from "../../app/text";
+import { useI18n } from "../../i18n";
 import type { SessionSnapshot } from "../../net";
 
 /**
@@ -10,6 +11,7 @@ import type { SessionSnapshot } from "../../net";
  */
 export function useRoomToasts(snapshot: SessionSnapshot): void {
   const { setToast } = useToast();
+  const { t } = useI18n();
   const names = useRef(new Map<string, string>());
   const handledEvents = useRef(0);
   const handledRejections = useRef(0);
@@ -22,7 +24,7 @@ export function useRoomToasts(snapshot: SessionSnapshot): void {
     if (eventSeq === handledEvents.current) return;
     handledEvents.current = eventSeq;
 
-    const nameFor = (id: string) => names.current.get(id) ?? "someone";
+    const nameFor = (id: string) => names.current.get(id) ?? t("toast.someone");
     const you = view?.you;
 
     for (const event of events) {
@@ -30,42 +32,39 @@ export function useRoomToasts(snapshot: SessionSnapshot): void {
         case "playerJoined":
           if (event.playerId !== you) {
             setToast({
-              message: `${nameFor(event.playerId)} joined.`,
+              message: t("toast.joined", { name: nameFor(event.playerId) }),
               type: "info",
             });
           }
           break;
         case "playerLeft":
           setToast({
-            message: `${nameFor(event.playerId)} left.`,
+            message: t("toast.left", { name: nameFor(event.playerId) }),
             type: "info",
           });
           break;
         case "playerKicked":
           setToast({
-            message: `${nameFor(event.playerId)} was removed.`,
+            message: t("toast.kicked", { name: nameFor(event.playerId) }),
             type: "info",
           });
           break;
         case "voteFailed":
-          setToast({
-            message: "The vote failed. The round goes on.",
-            type: "danger",
-          });
+          setToast({ message: t("toast.voteFailed"), type: "danger" });
           break;
         case "voteCancelled":
-          setToast({ message: "The vote was cancelled.", type: "info" });
+          setToast({ message: t("toast.voteCancelled"), type: "info" });
           break;
         case "roundEnded": {
           setToast({
-            message: describeRoundEnd(event.summary, nameFor),
+            message: describeRoundEnd(event.summary, nameFor, t),
             type: "info",
             autoClose: 15000,
           });
           const gained = event.summary.deltas.find((d) => d.playerId === you);
           if (gained) {
             setToast({
-              message: `You earned ${gained.delta} ${gained.delta === 1 ? "point" : "points"}.`,
+              message: t("toast.points", { count: gained.delta }),
               type: "success",
             });
           }
@@ -75,11 +74,11 @@ export function useRoomToasts(snapshot: SessionSnapshot): void {
           break;
       }
     }
-  }, [view, events, eventSeq, setToast]);
+  }, [view, events, eventSeq, setToast, t]);
 
   useEffect(() => {
     if (!rejection || rejection.n === handledRejections.current) return;
     handledRejections.current = rejection.n;
-    setToast({ message: gameErrorText[rejection.error], type: "danger" });
-  }, [rejection, setToast]);
+    setToast({ message: errorText(t, rejection.error), type: "danger" });
+  }, [rejection, setToast, t]);
 }

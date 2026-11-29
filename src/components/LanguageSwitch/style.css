@@ -1,0 +1,33 @@
+.lang-switch {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 50;
+  display: flex;
+  border: 2px solid #dcddd8;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(49, 49, 49, 0.85);
+  backdrop-filter: blur(4px);
+}
+
+.lang-switch button {
+  background: transparent;
+  color: #dcddd8;
+  border: none;
+  padding: 6px 12px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+}
+
+.lang-switch button[aria-pressed="true"] {
+  background: #dcddd8;
+  color: #313131;
+}
+
+.lang-switch button:focus-visible {
+  outline: 3px solid #00dfc4;
+  outline-offset: -3px;
+}

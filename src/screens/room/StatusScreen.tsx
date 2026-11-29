@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from "react";
 
-import { gameErrorText, statusText } from "../../app/text";
+import { errorText, statusText } from "../../app/text";
 import { loadName, saveName } from "../../app/storage";
 import CircleButton from "../../components/CircleButton";
+import GradientButton from "../../components/GradientButton";
 import Input from "../../components/Input";
 import Loader from "../../components/Loader";
-import GradientButton from "../../components/GradientButton";
+import { useI18n } from "../../i18n";
 import type { GuestSession, SessionSnapshot } from "../../net";
 
 interface Props {
@@ -16,6 +17,7 @@ interface Props {
 
 /** Everything that is not "you are in the room": waiting, refused, removed, gone. */
 export function StatusScreen({ snapshot, guest, onLeave }: Props) {
+  const { t } = useI18n();
   const { status, rejection } = snapshot;
   const waiting = status === "connecting" || status === "joining";
   const canRetry =
@@ -24,10 +26,10 @@ export function StatusScreen({ snapshot, guest, onLeave }: Props) {
     (rejection?.error === "nameTaken" || rejection?.error === "invalidName");
 
   const message = waiting
-    ? "Looking for the host… If this takes long, ask them to keep their tab open."
+    ? t("status.connecting")
     : status === "rejected" && rejection
-      ? gameErrorText[rejection.error]
-      : (statusText[status] ?? "Something went wrong.");
+      ? errorText(t, rejection.error)
+      : statusText(t, status);
 
   return (
     <section className="room status-screen">
@@ -39,13 +41,14 @@ export function StatusScreen({ snapshot, guest, onLeave }: Props) {
       {snapshot.error && <p className="muted">{snapshot.error}</p>}
       {canRetry && <Retry guest={guest} />}
       <GradientButton colorOne="#755bea" colorTwo="#ff72c0" onClick={onLeave}>
-        {waiting ? "Cancel" : "Back to start"}
+        {waiting ? t("status.cancel") : t("status.back")}
       </GradientButton>
     </section>
   );
 }
 
 function Retry({ guest }: { guest: GuestSession }) {
+  const { t } = useI18n();
   const [name, setName] = useState(loadName);
 
   function submit(event: FormEvent) {
@@ -58,12 +61,12 @@ function Retry({ guest }: { guest: GuestSession }) {
     <form onSubmit={submit} className="retry">
       <Input
         value={name}
-        label="another name"
+        label={t("status.retryLabel")}
         maxLength={15}
         onChange={setName}
         autoFocus
       />
-      <CircleButton type="submit" text="Try again" />
+      <CircleButton type="submit" text={t("status.retry")} />
     </form>
   );
 }

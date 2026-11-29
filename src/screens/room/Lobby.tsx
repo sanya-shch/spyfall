@@ -1,12 +1,13 @@
 import { useState } from "react";
 
-import { InvitePanel } from "./InvitePanel";
-import { PlayerList } from "./PlayerList";
-import { ResultCard } from "./ResultCard";
 import GradientButton from "../../components/GradientButton";
 import { ConfirmDialog } from "../../components/Modal";
 import { LIMITS, type PlayerId, type RoomView } from "../../core";
+import { useI18n } from "../../i18n";
 import type { Intent } from "../../net";
+import { InvitePanel } from "./InvitePanel";
+import { PlayerList } from "./PlayerList";
+import { ResultCard } from "./ResultCard";
 
 interface Props {
   view: RoomView;
@@ -18,11 +19,12 @@ interface Props {
 const ROUND_MINUTES = [5, 8, 10, 15] as const;
 
 export function Lobby({ view, online, inviteUrl, send }: Props) {
+  const { t } = useI18n();
   const isHost = view.you === view.hostId;
   const [kickTarget, setKickTarget] = useState<PlayerId | null>(null);
   const missing = Math.max(0, view.minPlayers - view.players.length);
   const roundMinutes = view.settings.roundMs / 60_000;
-  const kickName = view.players.find((p) => p.id === kickTarget)?.name;
+  const kickName = view.players.find((p) => p.id === kickTarget)?.name ?? "";
 
   return (
     <>
@@ -38,12 +40,12 @@ export function Lobby({ view, online, inviteUrl, send }: Props) {
         {...(isHost ? { onKick: setKickTarget } : {})}
       />
 
-      <section className="panel settings" aria-label="Game settings">
-        <h2 className="panel-title">Settings</h2>
+      <section className="panel settings" aria-label={t("settings.title")}>
+        <h2 className="panel-title">{t("settings.title")}</h2>
         {isHost ? (
           <>
             <fieldset>
-              <legend>Spies</legend>
+              <legend>{t("settings.spies")}</legend>
               {([1, 2] as const).map((count) => (
                 <label key={count} className="choice">
                   <input
@@ -62,7 +64,7 @@ export function Lobby({ view, online, inviteUrl, send }: Props) {
               ))}
             </fieldset>
             <fieldset>
-              <legend>Round length</legend>
+              <legend>{t("settings.length")}</legend>
               {ROUND_MINUTES.map((minutes) => (
                 <label key={minutes} className="choice">
                   <input
@@ -76,20 +78,24 @@ export function Lobby({ view, online, inviteUrl, send }: Props) {
                       })
                     }
                   />
-                  {minutes} min
+                  {t("settings.minutesShort", { count: minutes })}
                 </label>
               ))}
             </fieldset>
           </>
         ) : (
           <p>
-            {view.settings.spyCount}{" "}
-            {view.settings.spyCount === 1 ? "spy" : "spies"}, {roundMinutes}{" "}
-            minutes per round
+            {t("settings.summary", {
+              spies: t("settings.spyCount", { count: view.settings.spyCount }),
+              minutes: t("settings.minutes", { count: roundMinutes }),
+            })}
           </p>
         )}
         <p className="muted">
-          Minimum {view.minPlayers} players · up to {LIMITS.maxPlayers}
+          {t("settings.limits", {
+            min: view.minPlayers,
+            max: LIMITS.maxPlayers,
+          })}
         </p>
       </section>
 
@@ -101,26 +107,25 @@ export function Lobby({ view, online, inviteUrl, send }: Props) {
             disabled={missing > 0}
             onClick={() => send({ type: "startRound" })}
           >
-            Start game →
+            {t("lobby.start")}
           </GradientButton>
           {missing > 0 && (
             <p className="notice" role="status">
-              need {missing} more {missing === 1 ? "player" : "players"} to
-              begin
+              {t("lobby.needMore", { count: missing })}
             </p>
           )}
         </div>
       ) : (
         <p className="notice" role="status">
-          Waiting for the host to start the game…
+          {t("lobby.waiting")}
         </p>
       )}
 
       <ConfirmDialog
         open={kickTarget !== null}
-        title="Kick player"
-        description={`Kick ${kickName ?? "this player"}? They will be banned from this room and cannot join again.`}
-        confirmLabel="Kick player"
+        title={t("lobby.kickTitle")}
+        description={t("lobby.kickDescription", { name: kickName })}
+        confirmLabel={t("lobby.kickConfirm")}
         onConfirm={() => {
           if (kickTarget) send({ type: "kick", target: kickTarget });
           setKickTarget(null);

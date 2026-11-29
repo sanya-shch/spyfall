@@ -1,13 +1,16 @@
 import { useState } from "react";
 
 import GradientButton from "../../components/GradientButton";
+import { useI18n } from "../../i18n";
+import { InviteQr } from "./InviteQr";
 
 interface Props {
   url: string;
 }
 
-/** Shows the invite link with copy and (where supported) native share. */
+/** Shows the invite link with copy, native share (where supported) and a QR code. */
 export function InvitePanel({ url }: Props) {
+  const { t } = useI18n();
   const [copied, setCopied] = useState(false);
   const canShare = typeof navigator.share === "function";
 
@@ -25,7 +28,7 @@ export function InvitePanel({ url }: Props) {
   return (
     <div className="invite panel">
       <label htmlFor="invite-url" className="panel-title">
-        Invite link
+        {t("invite.title")}
       </label>
       <input
         id="invite-url"
@@ -36,7 +39,7 @@ export function InvitePanel({ url }: Props) {
       />
       <div className="row">
         <GradientButton colorOne="#0162c8" colorTwo="#55e7fc" onClick={copy}>
-          {copied ? "Copied ✓" : "Copy link"}
+          {copied ? t("invite.copied") : t("invite.copy")}
         </GradientButton>
         {canShare && (
           <GradientButton
@@ -48,12 +51,16 @@ export function InvitePanel({ url }: Props) {
                 .catch(() => undefined)
             }
           >
-            Share
+            {t("invite.share")}
           </GradientButton>
         )}
       </div>
+      <details className="qr-details">
+        <summary>{t("invite.qr")}</summary>
+        <InviteQr url={url} />
+      </details>
       <span className="visually-hidden" role="status">
-        {copied ? "Link copied" : ""}
+        {copied ? t("invite.copiedStatus") : ""}
       </span>
     </div>
   );

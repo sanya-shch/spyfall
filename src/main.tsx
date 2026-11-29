@@ -4,7 +4,9 @@ import { HashRouter } from "react-router-dom";
 
 import App from "./App";
 import { SessionProvider } from "./app/session-context";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 import ToastProvider from "./components/Toast/toast.provider";
+import { I18nProvider } from "./i18n";
 
 import "./index.css";
 
@@ -13,12 +15,19 @@ if (!root) throw new Error("missing #root element");
 
 createRoot(root).render(
   <StrictMode>
-    <ToastProvider>
-      <SessionProvider>
-        <HashRouter>
-          <App />
-        </HashRouter>
-      </SessionProvider>
-    </ToastProvider>
+    <I18nProvider>
+      <ErrorBoundary
+        title="Something went wrong · Щось пішло не так"
+        action="Reload · Перезавантажити"
+      >
+        <ToastProvider>
+          <SessionProvider>
+            <HashRouter>
+              <App />
+            </HashRouter>
+          </SessionProvider>
+        </ToastProvider>
+      </ErrorBoundary>
+    </I18nProvider>
   </StrictMode>
 );

@@ -7,9 +7,10 @@ import { isInviteId, parseInvite } from "../../app/invite";
 import { StartError, joinRoom } from "../../app/live";
 import { useActiveSession } from "../../app/session-context";
 import { loadName, saveName } from "../../app/storage";
-import { gameErrorText } from "../../app/text";
+import { errorText } from "../../app/text";
 import CircleButton from "../../components/CircleButton";
 import Input from "../../components/Input";
+import { useI18n } from "../../i18n";
 
 import "../entry.css";
 
@@ -24,6 +25,7 @@ const arrow = (
 const JoinScreen = () => {
   const { roomId = "" } = useParams();
   const navigate = useNavigate();
+  const { t } = useI18n();
 
   const title = (
     <h1 className="game-title">
@@ -43,9 +45,9 @@ const JoinScreen = () => {
       ) : (
         <div className="stack">
           <p className="info error" role="alert">
-            This invite link is not valid.
+            {t("entry.invalidLink")}
           </p>
-          <Link to="/join">Paste another invite</Link>
+          <Link to="/join">{t("entry.pasteAnother")}</Link>
         </div>
       )}
     </section>
@@ -54,6 +56,7 @@ const JoinScreen = () => {
 
 function PasteInvite() {
   const navigate = useNavigate();
+  const { t } = useI18n();
   const [text, setText] = useState("");
   const [error, setError] = useState("");
 
@@ -61,7 +64,7 @@ function PasteInvite() {
     event.preventDefault();
     const id = parseInvite(text);
     if (id === null) {
-      setError("That does not look like an invite link.");
+      setError(t("entry.notInvite"));
       return;
     }
     navigate(`/join/${encodeURIComponent(id)}`);
@@ -72,17 +75,17 @@ function PasteInvite() {
       <form onSubmit={submit}>
         <Input
           value={text}
-          label="invite link"
+          label={t("entry.inviteLabel")}
           onChange={(value) => {
             setText(value);
             setError("");
           }}
           autoFocus
         />
-        <CircleButton type="submit" text="Continue" svg={arrow} />
+        <CircleButton type="submit" text={t("entry.continue")} svg={arrow} />
       </form>
       <p className={`info ${error ? "error" : ""}`} role="status">
-        {error || "ask the host for the invite link"}
+        {error || t("entry.askInvite")}
       </p>
     </>
   );
@@ -90,6 +93,7 @@ function PasteInvite() {
 
 function EnterName({ roomId }: { roomId: string }) {
   const navigate = useNavigate();
+  const { t } = useI18n();
   const { begin } = useActiveSession();
   const [name, setName] = useState(loadName);
   const [error, setError] = useState("");
@@ -99,7 +103,7 @@ function EnterName({ roomId }: { roomId: string }) {
     event.preventDefault();
     if (busy) return;
     if (sanitizeName(name) === null) {
-      setError(gameErrorText.invalidName);
+      setError(errorText(t, "invalidName"));
       return;
     }
     setBusy(true);
@@ -113,8 +117,8 @@ function EnterName({ roomId }: { roomId: string }) {
       setBusy(false);
       setError(
         cause instanceof StartError && cause.reason === "invalidName"
-          ? gameErrorText.invalidName
-          : "Could not reach the connection network. Check your internet and try again."
+          ? errorText(t, "invalidName")
+          : t("entry.networkError")
       );
     }
   }
@@ -124,7 +128,7 @@ function EnterName({ roomId }: { roomId: string }) {
       <form onSubmit={submit}>
         <Input
           value={name}
-          label="username"
+          label={t("entry.username")}
           maxLength={15}
           onChange={(value) => {
             setName(value);
@@ -135,12 +139,12 @@ function EnterName({ roomId }: { roomId: string }) {
         <CircleButton
           type="submit"
           disabled={busy}
-          text={busy ? "Joining…" : "Join Game"}
+          text={busy ? t("entry.joining") : t("entry.join")}
           svg={arrow}
         />
       </form>
       <p className={`info ${error ? "error" : ""}`} role="status">
-        {error || "choose the name your friends will see"}
+        {error || t("entry.chooseName")}
       </p>
     </>
   );

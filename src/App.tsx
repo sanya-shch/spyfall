@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
 
+import { LanguageSwitch } from "./components/LanguageSwitch";
 import Loader from "./components/Loader";
 import Home from "./screens/home/Home";
 
@@ -11,6 +12,7 @@ const NotFound = lazy(() => import("./screens/not-found/NotFound"));
 
 const App = () => (
   <Suspense fallback={<Loader delay={500} />}>
+    <LanguageSwitch />
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/host" element={<HostScreen />} />

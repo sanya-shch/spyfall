@@ -23,6 +23,7 @@ import {
   createManualClock,
   createMemoryNetwork,
 } from "../../net";
+import { I18nProvider } from "../../i18n";
 import { Room } from "./Room";
 
 const HOST = pid(0);
@@ -61,11 +62,17 @@ async function setup(guestCount: number) {
     const guest = guests.get(id) as GuestSession;
     return { session: guest, kind: "guest", roomId: host.roomId, guest };
   };
-  const renderAs = (id: string, onLeave = vi.fn()) => {
+  const renderAs = (
+    id: string,
+    onLeave = vi.fn(),
+    locale: "en" | "uk" = "en"
+  ) => {
     render(
-      <ToastContext.Provider value={{ setToast: toast }}>
-        <Room active={active(id)} onLeave={onLeave} />
-      </ToastContext.Provider>
+      <I18nProvider initial={locale}>
+        <ToastContext.Provider value={{ setToast: toast }}>
+          <Room active={active(id)} onLeave={onLeave} />
+        </ToastContext.Provider>
+      </I18nProvider>
     );
     return onLeave;
   };
@@ -454,5 +461,32 @@ describe("connection states", () => {
       within(screen.getByRole("dialog")).getByRole("button", { name: "Leave" })
     );
     expect(onLeave).toHaveBeenCalledOnce();
+  });
+});
+
+describe("in Ukrainian", () => {
+  it("speaks Ukrainian in the lobby, with correct plural forms", async () => {
+    const s = await setup(1);
+    s.renderAs(HOST, vi.fn(), "uk");
+    expect(screen.getByRole("button", { name: /почати гру/i })).toBeTruthy();
+    expect(screen.getByText("потрібен ще 1 гравець, щоб почати")).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Гравці" })).toBeTruthy();
+    expect(screen.getByText("(ви)")).toBeTruthy();
+    expect(document.documentElement.lang).toBe("uk");
+  });
+
+  it("tells a guest the round settings with Ukrainian plurals", async () => {
+    const s = await setup(2);
+    s.renderAs(pid(1), vi.fn(), "uk");
+    expect(screen.getByText("1 шпигун, 10 хвилин на раунд")).toBeTruthy();
+  });
+
+  it("explains a refusal in Ukrainian", async () => {
+    const s = await setup(2);
+    s.renderAs(pid(1), vi.fn(), "uk");
+    await s.act2(() => s.guests.get(pid(1))?.send({ type: "startRound" }));
+    expect(s.toast).toHaveBeenCalledWith(
+      expect.objectContaining({ message: "Це може зробити лише хост." })
+    );
   });
 });

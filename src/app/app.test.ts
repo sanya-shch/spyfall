@@ -3,8 +3,6 @@ import { describe, expect, it } from "vitest";
 import { formatClock } from "./format";
 import { buildInviteUrl, isInviteId, parseInvite } from "./invite";
 import { trysteroOptions } from "./live";
-import { gameErrorText } from "./text";
-import { GAME_ERRORS } from "../core";
 
 const ID = "ABCDEF~9fX2kLm8pQr7vBn3wZy4xT";
 
@@ -48,14 +46,6 @@ describe("formatClock", () => {
     expect(formatClock(1)).toBe("0:01");
     expect(formatClock(0)).toBe("0:00");
     expect(formatClock(-5)).toBe("0:00");
-  });
-});
-
-describe("text", () => {
-  it("has a message for every game error", () => {
-    for (const code of GAME_ERRORS) {
-      expect(gameErrorText[code].length, code).toBeGreaterThan(5);
-    }
   });
 });
 

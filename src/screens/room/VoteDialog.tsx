@@ -1,8 +1,9 @@
 import { nameOf } from "../../app/text";
-import { RoundTimer } from "./RoundTimer";
 import GradientButton from "../../components/GradientButton";
 import { Modal } from "../../components/Modal";
 import type { Ballot, RoomView } from "../../core";
+import { useI18n } from "../../i18n";
+import { RoundTimer } from "./RoundTimer";
 
 interface Props {
   view: RoomView;
@@ -16,47 +17,49 @@ interface Props {
  * so it can never be left hanging on someone's screen.
  */
 export function VoteDialog({ view, hostNow, onVote }: Props) {
+  const { t } = useI18n();
   const { vote, round } = view;
   const open = view.phase === "voting" && vote !== null && round !== null;
-  if (!open)
+  if (!open) {
     return (
-      <Modal open={false} title="Vote">
+      <Modal open={false} title="">
         {null}
       </Modal>
     );
+  }
 
-  const accused = nameOf(view, vote.accusedId);
-  const accuser = nameOf(view, vote.accuserId);
+  const who = (id: string) => nameOf(view, id, t("toast.someone"));
+  const accused = who(vote.accusedId);
   const isAccused = view.you === vote.accusedId;
   const isParticipant = round.participants.includes(view.you);
   const myBallot = vote.ballots.find((b) => b.voterId === view.you);
   const voters = round.participants.filter((id) => id !== vote.accusedId);
+  const ballotText = (ballot: Ballot) =>
+    t(ballot === "spy" ? "vote.spy" : "vote.notSpy");
 
   return (
-    <Modal open title={`Is ${accused} the spy?`}>
+    <Modal open title={t("vote.title", { name: accused })}>
       <p className="modal-description">
-        {accuser} put {accused} to the vote. The vote only passes if everyone
-        says “spy”.
+        {t("vote.description", {
+          accuser: who(vote.accuserId),
+          accused,
+        })}
       </p>
 
       <RoundTimer
         timer={{ status: "running", deadlineAt: vote.deadlineAt }}
         hostNow={hostNow}
-        label="Time left to vote"
+        label={t("vote.timer")}
       />
 
-      <ul className="ballots" aria-label="Votes">
+      <ul className="ballots" aria-label={t("vote.list")}>
         {voters.map((id) => {
           const ballot = vote.ballots.find((b) => b.voterId === id)?.ballot;
           return (
             <li key={id}>
-              <span>{nameOf(view, id)}</span>
+              <span>{who(id)}</span>
               <span className={`ballot ${ballot ?? "pending"}`}>
-                {ballot === "spy"
-                  ? "spy"
-                  : ballot === "not_spy"
-                    ? "not a spy"
-                    : "…"}
+                {ballot ? ballotText(ballot) : t("vote.pending")}
               </span>
             </li>
           );
@@ -64,13 +67,12 @@ export function VoteDialog({ view, hostNow, onVote }: Props) {
       </ul>
 
       {isAccused ? (
-        <p className="notice">Everyone is voting on you. Stay calm. 😅</p>
+        <p className="notice">{t("vote.accused")}</p>
       ) : !isParticipant ? (
-        <p className="notice">Watching this one from the sidelines.</p>
+        <p className="notice">{t("vote.spectator")}</p>
       ) : myBallot ? (
         <p className="notice" role="status">
-          You voted “{myBallot.ballot === "spy" ? "spy" : "not a spy"}”. Waiting
-          for the others…
+          {t("vote.voted", { ballot: ballotText(myBallot.ballot) })}
         </p>
       ) : (
         <div className="modal-actions">
@@ -79,14 +81,14 @@ export function VoteDialog({ view, hostNow, onVote }: Props) {
             colorTwo="#ca3e47"
             onClick={() => onVote("spy")}
           >
-            Spy
+            {t("vote.buttonSpy")}
           </GradientButton>
           <GradientButton
             colorOne="#0162c8"
             colorTwo="#55e7fc"
             onClick={() => onVote("not_spy")}
           >
-            Not a spy
+            {t("vote.buttonNotSpy")}
           </GradientButton>
         </div>
       )}

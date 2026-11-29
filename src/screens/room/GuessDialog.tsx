@@ -3,6 +3,7 @@ import { useState } from "react";
 import GradientButton from "../../components/GradientButton";
 import { Modal } from "../../components/Modal";
 import type { LocationRef } from "../../core";
+import { useI18n } from "../../i18n";
 
 interface Props {
   open: boolean;
@@ -13,6 +14,7 @@ interface Props {
 
 /** The spy's all-in move: name the location now, and win or lose the round. */
 export function GuessDialog({ open, locations, onGuess, onClose }: Props) {
+  const { t, place, locale } = useI18n();
   const [selected, setSelected] = useState<LocationRef | null>(null);
 
   const close = () => {
@@ -20,13 +22,20 @@ export function GuessDialog({ open, locations, onGuess, onClose }: Props) {
     onClose();
   };
 
+  // Show names in the player's language and sort them so they are easy to scan.
+  const options = locations
+    .map((location) => ({
+      location,
+      title: place(location.id, location.title),
+    }))
+    .sort((a, b) => a.title.localeCompare(b.title, locale));
+
   return (
-    <Modal open={open} title="Where are we?" onClose={close}>
+    <Modal open={open} title={t("guess.title")} onClose={close}>
       {selected ? (
         <>
           <p className="modal-description">
-            Guess “{selected.title}”? If you are wrong, the civilians win the
-            round.
+            {t("guess.confirm", { place: place(selected.id, selected.title) })}
           </p>
           <div className="modal-actions">
             <GradientButton
@@ -37,23 +46,23 @@ export function GuessDialog({ open, locations, onGuess, onClose }: Props) {
                 close();
               }}
             >
-              Yes, guess
+              {t("guess.yes")}
             </GradientButton>
             <GradientButton
               colorOne="#755bea"
               colorTwo="#ff72c0"
               onClick={() => setSelected(null)}
             >
-              Back
+              {t("guess.back")}
             </GradientButton>
           </div>
         </>
       ) : (
         <ul className="guess-list">
-          {locations.map((location) => (
+          {options.map(({ location, title }) => (
             <li key={location.id}>
               <button type="button" onClick={() => setSelected(location)}>
-                {location.title}
+                {title}
               </button>
             </li>
           ))}

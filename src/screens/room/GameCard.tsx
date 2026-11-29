@@ -1,13 +1,15 @@
 import { IMAGES } from "../../assets/images";
 import type { RoundView } from "../../core";
+import { useI18n } from "../../i18n";
 
 const images = IMAGES as Record<string, string>;
 
 export function GameCard({ round }: { round: RoundView }) {
+  const { t, place } = useI18n();
   if (round.role === "spectator") {
     return (
       <p className="notice" role="status">
-        A round is running. You will play in the next one. ⏱️
+        {t("round.spectator")}
       </p>
     );
   }
@@ -19,7 +21,15 @@ export function GameCard({ round }: { round: RoundView }) {
       <i />
       <img alt="" src={src} width="300" height="300" />
       <div className="text">
-        {isSpy ? "YOU ARE THE SPY!" : <span>{round.location?.title}</span>}
+        {isSpy ? (
+          t("round.spyCard")
+        ) : (
+          <span>
+            {round.location
+              ? place(round.location.id, round.location.title)
+              : ""}
+          </span>
+        )}
       </div>
     </div>
   );

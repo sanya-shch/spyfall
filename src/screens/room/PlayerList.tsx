@@ -1,5 +1,6 @@
-import type { Player, PlayerId } from "../../core";
 import GradientButton from "../../components/GradientButton";
+import type { Player, PlayerId } from "../../core";
+import { useI18n } from "../../i18n";
 
 interface Props {
   players: readonly Player[];
@@ -27,9 +28,10 @@ export function PlayerList({
   onToggleStrike,
   onAccuse,
 }: Props) {
+  const { t } = useI18n();
   return (
-    <section className="panel names-list" aria-label="Players">
-      <h2 className="panel-title">Players</h2>
+    <section className="panel names-list" aria-label={t("players.title")}>
+      <h2 className="panel-title">{t("players.title")}</h2>
       <ul>
         {players.map((player) => {
           const isYou = player.id === you;
@@ -44,7 +46,7 @@ export function PlayerList({
               <span
                 className={`dot ${isOnline ? "on" : "off"}`}
                 role="img"
-                aria-label={isOnline ? "online" : "offline"}
+                aria-label={t(isOnline ? "players.online" : "players.offline")}
               />
               {canStrike ? (
                 <button
@@ -58,12 +60,19 @@ export function PlayerList({
               ) : (
                 <span className="name">
                   {player.name}
-                  {isYou && <span className="muted"> (you)</span>}
+                  {isYou && <span className="muted"> {t("players.you")}</span>}
                 </span>
               )}
-              {player.id === hostId && <span className="badge">host</span>}
-              {waiting && <span className="badge muted">next round</span>}
-              <span className="points" aria-label={`${player.points} points`}>
+              {player.id === hostId && (
+                <span className="badge">{t("players.host")}</span>
+              )}
+              {waiting && (
+                <span className="badge muted">{t("players.nextRound")}</span>
+              )}
+              <span
+                className="points"
+                aria-label={t("players.points", { count: player.points })}
+              >
                 {player.points}
               </span>
               {onKick && !isYou && player.id !== hostId && (
@@ -72,7 +81,7 @@ export function PlayerList({
                   colorTwo="#ca3e47"
                   onClick={() => onKick(player.id)}
                 >
-                  Kick
+                  {t("players.kick")}
                 </GradientButton>
               )}
               {onAccuse && !isYou && !waiting && (
@@ -81,7 +90,7 @@ export function PlayerList({
                   colorTwo="#ff72c0"
                   onClick={() => onAccuse(player.id)}
                 >
-                  Put to vote
+                  {t("players.vote")}
                 </GradientButton>
               )}
             </li>

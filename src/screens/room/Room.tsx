@@ -5,6 +5,7 @@ import type { ActiveSession } from "../../app/live";
 import { buildInviteUrl } from "../../app/invite";
 import GradientButton from "../../components/GradientButton";
 import { ConfirmDialog } from "../../components/Modal";
+import { useI18n } from "../../i18n";
 import { Lobby } from "./Lobby";
 import { RoundPanel } from "./RoundPanel";
 import { StatusScreen } from "./StatusScreen";
@@ -21,6 +22,7 @@ interface Props {
 /** The whole in-room experience, driven by one session snapshot. */
 export function Room({ active, onLeave }: Props) {
   const { session, kind, guest, roomId } = active;
+  const { t } = useI18n();
   const snapshot = useSession(session);
   useRoomToasts(snapshot);
   const [leaving, setLeaving] = useState(false);
@@ -43,16 +45,16 @@ export function Room({ active, onLeave }: Props) {
   return (
     <section className="room">
       <h1 className="game-title">SPYFALL</h1>
-      <p className="muted room-code">Room {view.code}</p>
+      <p className="muted room-code">{t("room.code", { code: view.code })}</p>
 
       {status === "hostLost" && (
         <p className="banner" role="alert">
-          Lost connection to the host. Waiting for them to come back…
+          {t("room.hostLost")}
         </p>
       )}
       {snapshot.error && status !== "hostLost" && (
         <p className="banner warn" role="status">
-          Connection problem: {snapshot.error}
+          {t("room.problem", { error: snapshot.error })}
         </p>
       )}
 
@@ -85,19 +87,17 @@ export function Room({ active, onLeave }: Props) {
           colorTwo="#ff72c0"
           onClick={() => setLeaving(true)}
         >
-          {isHost ? "Close room ×" : "Leave ↪"}
+          {t(isHost ? "room.closeRoom" : "room.leave")}
         </GradientButton>
       </div>
 
       <ConfirmDialog
         open={leaving}
-        title={isHost ? "Close room" : "Leave game"}
-        description={
-          isHost
-            ? "Close the room? Everyone will be disconnected."
-            : "Leave this game? You can join again with the invite link."
-        }
-        confirmLabel={isHost ? "Close room" : "Leave"}
+        title={t(isHost ? "room.closeTitle" : "room.leaveTitle")}
+        description={t(
+          isHost ? "room.closeDescription" : "room.leaveDescription"
+        )}
+        confirmLabel={t(isHost ? "room.closeConfirm" : "room.leaveConfirm")}
         onConfirm={onLeave}
         onCancel={() => setLeaving(false)}
       />

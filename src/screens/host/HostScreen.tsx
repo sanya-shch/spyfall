@@ -6,14 +6,16 @@ import { sanitizeName } from "../../core";
 import { StartError, hostRoom } from "../../app/live";
 import { useActiveSession } from "../../app/session-context";
 import { loadName, saveName } from "../../app/storage";
-import { gameErrorText } from "../../app/text";
+import { errorText } from "../../app/text";
 import CircleButton from "../../components/CircleButton";
 import Input from "../../components/Input";
+import { useI18n } from "../../i18n";
 
 import "../entry.css";
 
 const HostScreen = () => {
   const navigate = useNavigate();
+  const { t } = useI18n();
   const { begin } = useActiveSession();
   const [name, setName] = useState(loadName);
   const [error, setError] = useState("");
@@ -23,7 +25,7 @@ const HostScreen = () => {
     event.preventDefault();
     if (busy) return;
     if (sanitizeName(name) === null) {
-      setError(gameErrorText.invalidName);
+      setError(errorText(t, "invalidName"));
       return;
     }
     setBusy(true);
@@ -37,8 +39,8 @@ const HostScreen = () => {
       setBusy(false);
       setError(
         cause instanceof StartError && cause.reason === "invalidName"
-          ? gameErrorText.invalidName
-          : "Could not reach the connection network. Check your internet and try again."
+          ? errorText(t, "invalidName")
+          : t("entry.networkError")
       );
     }
   }
@@ -53,7 +55,7 @@ const HostScreen = () => {
       <form onSubmit={submit}>
         <Input
           value={name}
-          label="username"
+          label={t("entry.username")}
           maxLength={15}
           onChange={(value) => {
             setName(value);
@@ -64,7 +66,7 @@ const HostScreen = () => {
         <CircleButton
           type="submit"
           disabled={busy}
-          text={busy ? "Creating…" : "Create Game"}
+          text={busy ? t("entry.creating") : t("entry.create")}
           svg={
             <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
               <path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z" />
@@ -73,7 +75,7 @@ const HostScreen = () => {
         />
       </form>
       <p className={`info ${error ? "error" : ""}`} role="status">
-        {error || "you need at least 3 players to play"}
+        {error || t("entry.minPlayers")}
       </p>
     </section>
   );

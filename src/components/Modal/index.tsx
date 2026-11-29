@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
 
+import { useI18n } from "../../i18n";
 import GradientButton from "../GradientButton";
 
 import "./style.css";
@@ -19,6 +20,7 @@ interface ModalProps {
 export function Modal({ open, title, children, onClose }: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const { t } = useI18n();
 
   useEffect(() => {
     const dialog = ref.current;
@@ -50,7 +52,7 @@ export function Modal({ open, title, children, onClose }: ModalProps) {
                 type="button"
                 className="close-btn"
                 onClick={onClose}
-                aria-label="Close"
+                aria-label={t("modal.close")}
               >
                 <svg
                   width="16"
@@ -87,6 +89,7 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+  const { t } = useI18n();
   return (
     <Modal open={open} title={title} onClose={onCancel}>
       <p className="modal-description">{description}</p>
@@ -103,7 +106,7 @@ export function ConfirmDialog({
           colorTwo="#ff72c0"
           onClick={onCancel}
         >
-          Cancel
+          {t("modal.cancel")}
         </GradientButton>
       </div>
     </Modal>

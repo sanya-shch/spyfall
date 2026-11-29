@@ -1,15 +1,16 @@
 import { useState } from "react";
 
+import { nameOf } from "../../app/text";
+import GradientButton from "../../components/GradientButton";
+import { ConfirmDialog } from "../../components/Modal";
+import type { PlayerId, RoomView } from "../../core";
+import { useI18n } from "../../i18n";
+import type { Intent } from "../../net";
 import { GameCard } from "./GameCard";
 import { GuessDialog } from "./GuessDialog";
 import { LocationGrid } from "./LocationGrid";
 import { PlayerList } from "./PlayerList";
 import { RoundTimer } from "./RoundTimer";
-import { nameOf } from "../../app/text";
-import GradientButton from "../../components/GradientButton";
-import { ConfirmDialog } from "../../components/Modal";
-import type { PlayerId, RoomView } from "../../core";
-import type { Intent } from "../../net";
 
 interface Props {
   view: RoomView;
@@ -30,6 +31,7 @@ const toggled = <T,>(set: ReadonlySet<T>, item: T): Set<T> => {
  * starts and survive every state update in between.
  */
 export function RoundPanel({ view, online, hostNow, send }: Props) {
+  const { t } = useI18n();
   const { round } = view;
   const isHost = view.you === view.hostId;
   const [struckPlayers, setStruckPlayers] = useState<ReadonlySet<PlayerId>>(
@@ -59,7 +61,7 @@ export function RoundPanel({ view, online, hostNow, send }: Props) {
           colorTwo="#55e7fc"
           onClick={() => setGuessOpen(true)}
         >
-          Guess the location
+          {t("round.guess")}
         </GradientButton>
       )}
 
@@ -94,15 +96,17 @@ export function RoundPanel({ view, online, hostNow, send }: Props) {
           colorTwo="#ff72c0"
           onClick={() => setAbortOpen(true)}
         >
-          End round ↬
+          {t("round.end")}
         </GradientButton>
       )}
 
       <ConfirmDialog
         open={accuse !== null}
-        title="Put to vote"
-        description={`Are you sure you want to put ${accuse ? nameOf(view, accuse) : "this player"} to the vote?`}
-        confirmLabel="Put to vote"
+        title={t("round.accuseTitle")}
+        description={t("round.accuseDescription", {
+          name: accuse ? nameOf(view, accuse, t("toast.someone")) : "",
+        })}
+        confirmLabel={t("round.accuseConfirm")}
         onConfirm={() => {
           if (accuse) send({ type: "accuse", accusedId: accuse });
           setAccuse(null);
@@ -111,9 +115,9 @@ export function RoundPanel({ view, online, hostNow, send }: Props) {
       />
       <ConfirmDialog
         open={abortOpen}
-        title="End round"
-        description="End this round without points for anyone?"
-        confirmLabel="End round"
+        title={t("round.endTitle")}
+        description={t("round.endDescription")}
+        confirmLabel={t("round.endConfirm")}
         onConfirm={() => {
           send({ type: "abortRound" });
           setAbortOpen(false);

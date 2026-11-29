@@ -516,3 +516,28 @@ dialog.modal .timer {
     flex-direction: column;
   }
 }
+
+/* invite QR */
+.qr-details {
+  margin-top: 12px;
+  text-align: center;
+}
+
+.qr-details summary {
+  cursor: pointer;
+  user-select: none;
+  padding: 4px;
+}
+
+.qr-details summary:focus-visible {
+  outline: 3px solid var(--accent);
+  border-radius: 6px;
+}
+
+.qr {
+  display: block;
+  margin: 12px auto 0;
+  width: min(220px, 100%);
+  height: auto;
+  border-radius: 8px;
+}
