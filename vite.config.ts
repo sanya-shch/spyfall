@@ -7,11 +7,8 @@ export default defineConfig({
   base: "/spyfall/",
   plugins: [
     react(),
-    // Keeps the legacy `import { ReactComponent as X } from "./x.svg"` syntax working.
-    svgr({
-      include: "**/*.svg",
-      svgrOptions: { exportType: "named", ref: true, titleProp: true },
-    }),
+    // `import Icon from "./icon.svg?react"` gives a React component.
+    svgr(),
   ],
   build: {
     sourcemap: true,

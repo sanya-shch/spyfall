@@ -1,5 +1,7 @@
 import { useState, type PointerEvent, type ReactNode } from "react";
 
+import { readableUnderWhite } from "../../app/color";
+
 import "./style.css";
 
 interface Props {
@@ -49,7 +51,10 @@ const GradientButton = ({
       onPointerDown={spawn}
       disabled={disabled}
       style={
-        { "--crlOne": colorOne, "--crlTwo": colorTwo } as React.CSSProperties
+        {
+          "--crlOne": readableUnderWhite(colorOne),
+          "--crlTwo": readableUnderWhite(colorTwo),
+        } as React.CSSProperties
       }
     >
       {children}

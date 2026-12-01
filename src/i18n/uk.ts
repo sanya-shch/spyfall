@@ -4,6 +4,9 @@ export const uk: Record<MessageKey, Entry> = {
   "lang.label": "Мова",
   "loader.label": "Завантаження",
 
+  "notFound.title": "Сторінку не знайдено",
+  "notFound.home": "На головну",
+
   "home.host": "СТВОРИТИ ГРУ",
   "home.join": "ПРИЄДНАТИСЯ",
 

@@ -1,4 +1,4 @@
-section.home {
+.home {
   position: relative;
   width: 100%;
   height: 100vh;
@@ -8,7 +8,7 @@ section.home {
   overflow: hidden;
 }
 
-section.home .main-title {
+.home .main-title {
   font-weight: 700;
   position: absolute;
   top: 20%;
@@ -18,13 +18,14 @@ section.home .main-title {
   color: #dcddd8;
   background-color: #313131;
   padding: 20px 60px;
-  z-index: 1;
+  z-index: 2;
   user-select: none;
   border: 2px solid #dcddd8;
-  font-family: "Poppins", sans-serif !important;
+  font-family: var(--font-display) !important;
 }
 
-section.home button.ns-btn {
+.home button.ns-btn {
+  z-index: 2;
   position: absolute;
   left: 50%;
   transform: translate(-50%, -50%);
@@ -32,19 +33,19 @@ section.home button.ns-btn {
   color: #dcddd8;
 }
 
-section.home button.ns-btn span {
-  font-family: "Poppins", sans-serif !important;
+.home button.ns-btn span {
+  font-family: var(--font-display) !important;
 }
 
-section.home button.ns-btn:nth-of-type(1) {
+.home button.ns-btn:nth-of-type(1) {
   top: 50%;
 }
-section.home button.ns-btn:nth-of-type(2) {
+.home button.ns-btn:nth-of-type(2) {
   top: 70%;
 }
 
 @media (max-width: 600px) {
-  section.home .main-title {
+  .home .main-title {
     font-weight: 700;
     font-size: 2.5rem;
   }

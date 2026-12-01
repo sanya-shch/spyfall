@@ -1,3 +1,4 @@
+import { GRADIENTS } from "../../app/palette";
 import { useState } from "react";
 
 import GradientButton from "../../components/GradientButton";
@@ -39,8 +40,8 @@ export function GuessDialog({ open, locations, onGuess, onClose }: Props) {
           </p>
           <div className="modal-actions">
             <GradientButton
-              colorOne="#0162c8"
-              colorTwo="#55e7fc"
+              colorOne={GRADIENTS.blue.from}
+              colorTwo={GRADIENTS.blue.to}
               onClick={() => {
                 onGuess(selected.id);
                 close();
@@ -49,8 +50,8 @@ export function GuessDialog({ open, locations, onGuess, onClose }: Props) {
               {t("guess.yes")}
             </GradientButton>
             <GradientButton
-              colorOne="#755bea"
-              colorTwo="#ff72c0"
+              colorOne={GRADIENTS.violet.from}
+              colorTwo={GRADIENTS.violet.to}
               onClick={() => setSelected(null)}
             >
               {t("guess.back")}

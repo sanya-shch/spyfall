@@ -13,6 +13,9 @@ export const en = {
   "lang.label": "Language",
   "loader.label": "Loading",
 
+  "notFound.title": "Page not found",
+  "notFound.home": "Go To Home",
+
   "home.host": "HOST GAME",
   "home.join": "JOIN GAME",
 

@@ -1,3 +1,4 @@
+import { GRADIENTS } from "../../app/palette";
 import { nameOf } from "../../app/text";
 import GradientButton from "../../components/GradientButton";
 import { Modal } from "../../components/Modal";
@@ -77,15 +78,15 @@ export function VoteDialog({ view, hostNow, onVote }: Props) {
       ) : (
         <div className="modal-actions">
           <GradientButton
-            colorOne="#f06966"
-            colorTwo="#ca3e47"
+            colorOne={GRADIENTS.red.from}
+            colorTwo={GRADIENTS.red.to}
             onClick={() => onVote("spy")}
           >
             {t("vote.buttonSpy")}
           </GradientButton>
           <GradientButton
-            colorOne="#0162c8"
-            colorTwo="#55e7fc"
+            colorOne={GRADIENTS.blue.from}
+            colorTwo={GRADIENTS.blue.to}
             onClick={() => onVote("not_spy")}
           >
             {t("vote.buttonNotSpy")}

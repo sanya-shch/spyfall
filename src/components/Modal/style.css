@@ -9,6 +9,10 @@ dialog.modal {
   overflow: visible;
 }
 
+dialog.modal:focus {
+  outline: none;
+}
+
 dialog.modal::backdrop {
   background-color: rgba(0, 0, 0, 0.65);
   backdrop-filter: blur(2px);

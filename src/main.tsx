@@ -5,9 +5,10 @@ import { HashRouter } from "react-router-dom";
 import App from "./App";
 import { SessionProvider } from "./app/session-context";
 import { ErrorBoundary } from "./components/ErrorBoundary";
-import ToastProvider from "./components/Toast/toast.provider";
+import { ToastProvider } from "./components/Toast";
 import { I18nProvider } from "./i18n";
 
+import "./fonts";
 import "./index.css";
 
 const root = document.getElementById("root");

@@ -1,4 +1,4 @@
-section.entry-page {
+.entry-page {
   position: relative;
   width: 100%;
   min-height: 100vh;
@@ -11,58 +11,82 @@ section.entry-page {
   padding: 120px 16px 40px;
 }
 
-section.entry-page h1.game-title {
+.entry-page h1.game-title {
   position: absolute;
   top: 10%;
   left: 50%;
   transform: translate(-50%, -50%);
   font-size: 4rem;
-  color: #dcddd8;
-  padding: 20px 40px;
-  user-select: none;
-  cursor: pointer;
-  background: none;
-  border: none;
   font-weight: 700;
-  font-family: "Poppins", sans-serif !important;
+  font-family: var(--font-display) !important;
+  line-height: 1;
 }
 
-section.entry-page h1.game-title:focus-visible {
-  outline: 3px solid #00dfc4;
+/* The title is the way back home: one real button, styled as the heading. */
+.entry-page h1.game-title button {
+  background: none;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  padding: 18px 36px;
+  color: #dcddd8;
+  font: inherit;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    border-color 0.2s,
+    color 0.2s;
 }
 
-section.entry-page form {
+.entry-page h1.game-title button:hover {
+  border-color: #dcddd8;
+  color: #fff;
+}
+
+.entry-page form {
   display: flex;
   align-items: center;
 }
 
-section.entry-page .stack {
+.entry-page .stack {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 16px;
 }
 
-section.entry-page .info {
+.entry-page .info {
   margin-top: 20px;
   min-height: 25px;
   font-style: italic;
   text-align: center;
 }
 
-section.entry-page .info.error {
+.entry-page .info.error {
   color: #ff6b73;
 }
 
-section.entry-page a {
+.entry-page a {
   color: #00dfc4;
 }
 
 @media (max-width: 600px) {
-  section.entry-page h1.game-title {
+  .entry-page h1.game-title {
     font-size: 2.5rem;
   }
-  section.entry-page form {
+  .entry-page h1.game-title button {
+    padding: 12px 24px;
+  }
+  .entry-page form {
     flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    width: min(100%, 340px);
+  }
+  .entry-page form .inputBox {
+    width: 100%;
+  }
+  .entry-page form .cta {
+    margin-left: 0;
   }
 }

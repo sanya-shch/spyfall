@@ -1,11 +1,15 @@
-/*@import url('https://fonts.googleapis.com/css?family=Poppins:400,500,600,700,900');*/
+/* Fonts are bundled (see fonts.ts). Display text uses Poppins, with Montserrat
+   supplying the Cyrillic glyphs Poppins lacks. */
+:root {
+  --font-body: "Comfortaa", "Montserrat", system-ui, sans-serif;
+  --font-display: "Poppins", "Montserrat", system-ui, sans-serif;
+}
 
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  /*font-family: "Poppins", sans-serif;*/
-  font-family: "Comfortaa", cursive;
+  font-family: var(--font-body);
 }
 
 /* Указываем box sizing */
@@ -85,4 +89,44 @@ select {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Form controls do not inherit fonts by default (they would render in serif). */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* Visible keyboard focus everywhere, without changing mouse behaviour. */
+:focus-visible {
+  outline: 3px solid #00dfc4;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

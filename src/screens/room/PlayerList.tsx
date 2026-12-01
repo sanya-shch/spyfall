@@ -1,3 +1,4 @@
+import { GRADIENTS } from "../../app/palette";
 import GradientButton from "../../components/GradientButton";
 import type { Player, PlayerId } from "../../core";
 import { useI18n } from "../../i18n";
@@ -77,8 +78,8 @@ export function PlayerList({
               </span>
               {onKick && !isYou && player.id !== hostId && (
                 <GradientButton
-                  colorOne="#f06966"
-                  colorTwo="#ca3e47"
+                  colorOne={GRADIENTS.red.from}
+                  colorTwo={GRADIENTS.red.to}
                   onClick={() => onKick(player.id)}
                 >
                   {t("players.kick")}
@@ -86,8 +87,8 @@ export function PlayerList({
               )}
               {onAccuse && !isYou && !waiting && (
                 <GradientButton
-                  colorOne="#755bea"
-                  colorTwo="#ff72c0"
+                  colorOne={GRADIENTS.violet.from}
+                  colorTwo={GRADIENTS.violet.to}
                   onClick={() => onAccuse(player.id)}
                 >
                   {t("players.vote")}

@@ -3,18 +3,10 @@
   --fg: #dcddd8;
   --accent: #00dfc4;
   --danger: #ca3e47;
+  --muted: #b6b7b3;
 }
 
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-section.room {
+.room {
   width: 100%;
   min-height: 100vh;
   background-color: var(--bg);
@@ -26,10 +18,10 @@ section.room {
   padding: 32px 16px 48px;
 }
 
-section.room h1.game-title {
+.room h1.game-title {
   font-size: 3.5rem;
   font-weight: 700;
-  font-family: "Poppins", sans-serif !important;
+  font-family: var(--font-display) !important;
   user-select: none;
 }
 
@@ -40,7 +32,11 @@ section.room h1.game-title {
 }
 
 .muted {
-  opacity: 0.65;
+  color: var(--muted);
+}
+
+.names-list li.itsI .name .muted {
+  color: inherit;
 }
 
 .notice {
@@ -70,6 +66,7 @@ section.room h1.game-title {
 }
 
 .panel-title {
+  display: block;
   font-size: 1.6rem;
   font-weight: 700;
   text-align: center;
@@ -175,8 +172,8 @@ section.room h1.game-title {
 }
 
 .badge.muted {
-  border-color: currentColor;
-  color: inherit;
+  border-color: var(--muted);
+  color: var(--muted);
 }
 
 /* invite */
@@ -226,7 +223,7 @@ section.room h1.game-title {
   flex-direction: column;
   align-items: center;
   color: #ff6b73;
-  font-family: "Poppins", sans-serif;
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: 4.5rem;
   line-height: 1;
@@ -277,7 +274,7 @@ dialog.modal .timer {
   left: -15px;
   width: 350px;
   height: 50px;
-  background-color: #af43f1;
+  background-color: #9b30e0;
   border-radius: 30px;
   border-bottom-left-radius: 0;
 }
@@ -288,7 +285,7 @@ dialog.modal .timer {
   top: 50px;
   width: 15px;
   height: 30px;
-  background-color: #8045c6;
+  background-color: #6f2fb0;
   border-top-left-radius: 20px;
   border-bottom-left-radius: 20px;
   z-index: 2;
@@ -300,7 +297,7 @@ dialog.modal .timer {
   top: 50px;
   width: 15px;
   height: 15px;
-  background-color: #af43f1;
+  background-color: #9b30e0;
   z-index: 1;
 }
 
@@ -312,9 +309,10 @@ dialog.modal .timer {
 
 .game-card .text {
   position: absolute;
-  top: 53px;
+  top: 52px;
   left: 10px;
   font-weight: bold;
+  font-size: 1.05rem;
   color: #fff;
 }
 
@@ -378,6 +376,9 @@ dialog.modal .timer {
 }
 
 @media (max-width: 600px) {
+  .room {
+    padding: 64px 20px 48px;
+  }
   .game-block {
     width: 100%;
   }
@@ -394,7 +395,7 @@ dialog.modal .timer {
     width: 150px;
     height: 150px;
   }
-  section.room h1.game-title {
+  .room h1.game-title {
     font-size: 2.5rem;
   }
   .timer {
@@ -477,7 +478,7 @@ dialog.modal .timer {
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  opacity: 0.65;
+  color: var(--muted);
 }
 
 .result-reveal dd {
@@ -488,7 +489,7 @@ dialog.modal .timer {
 
 .deltas {
   list-style: none;
-  margin-top: 10px;
+  margin-top: 14px;
 }
 
 .deltas li {
@@ -514,6 +515,14 @@ dialog.modal .timer {
 @media (max-width: 600px) {
   .retry {
     flex-direction: column;
+    align-items: stretch;
+    width: min(100%, 340px);
+  }
+  .retry .inputBox {
+    width: 100%;
+  }
+  .retry .cta {
+    margin-left: 0;
   }
 }
 

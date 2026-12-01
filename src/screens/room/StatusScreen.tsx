@@ -1,3 +1,4 @@
+import { GRADIENTS } from "../../app/palette";
 import { useState, type FormEvent } from "react";
 
 import { errorText, statusText } from "../../app/text";
@@ -32,7 +33,7 @@ export function StatusScreen({ snapshot, guest, onLeave }: Props) {
       : statusText(t, status);
 
   return (
-    <section className="room status-screen">
+    <main className="room status-screen">
       <h1 className="game-title">SPYFALL</h1>
       {waiting && <Loader isFullScreen={false} />}
       <p className="notice" role="status">
@@ -40,10 +41,14 @@ export function StatusScreen({ snapshot, guest, onLeave }: Props) {
       </p>
       {snapshot.error && <p className="muted">{snapshot.error}</p>}
       {canRetry && <Retry guest={guest} />}
-      <GradientButton colorOne="#755bea" colorTwo="#ff72c0" onClick={onLeave}>
+      <GradientButton
+        colorOne={GRADIENTS.violet.from}
+        colorTwo={GRADIENTS.violet.to}
+        onClick={onLeave}
+      >
         {waiting ? t("status.cancel") : t("status.back")}
       </GradientButton>
-    </section>
+    </main>
   );
 }
 

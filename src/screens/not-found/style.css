@@ -1,4 +1,4 @@
-section.not-found {
+.not-found {
   position: relative;
   width: 100%;
   height: 100vh;
@@ -6,7 +6,7 @@ section.not-found {
   background-color: #111;
 }
 
-section.not-found .text {
+.not-found .text {
   position: relative;
   transform: skewY(345deg) translateY(-200px);
   animation: animateColor 5s linear infinite;
@@ -22,7 +22,7 @@ section.not-found .text {
   }
 }
 
-section.not-found .text h2 {
+.not-found .text h2 {
   position: relative;
   width: 100%;
   font-size: 8em;
@@ -34,13 +34,13 @@ section.not-found .text h2 {
   transform: translateX(calc(0% - var(--x) * var(--i)));
 }
 
-section.not-found .text h2 span {
+.not-found .text h2 span {
   color: #0f0;
   margin: 0 10px;
-  font-family: "Poppins", sans-serif !important;
+  font-family: var(--font-display) !important;
 }
 
-section.not-found .text h2 span:nth-child(even) {
+.not-found .text h2 span:nth-child(even) {
   color: transparent;
   -webkit-text-stroke: 2px #fff;
 }
@@ -108,7 +108,7 @@ section.not-found .text h2 span:nth-child(even) {
 /*    color: #111;*/
 /*}*/
 
-section.not-found button.ns-btn {
+.not-found button.ns-btn {
   position: absolute;
   left: 50%;
   top: 80%;

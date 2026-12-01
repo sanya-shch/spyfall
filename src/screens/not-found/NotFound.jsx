@@ -2,11 +2,13 @@ import React, { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
 import Button from "../../components/Button";
+import { useI18n } from "../../i18n";
 
 import "./style.css";
 
 const NotFound = () => {
   const navigate = useNavigate();
+  const { t } = useI18n();
 
   useEffect(() => {
     const element = document.documentElement;
@@ -29,8 +31,9 @@ const NotFound = () => {
   };
 
   return (
-    <section className="not-found">
-      <div className="text">
+    <main className="not-found">
+      <h1 className="visually-hidden">404 · {t("notFound.title")}</h1>
+      <div className="text" aria-hidden="true">
         <h2 style={{ "--i": "0.5" }}>
           <span>404 Not Found</span>
           <span>404 Not Found</span>
@@ -165,10 +168,10 @@ const NotFound = () => {
         </h2>
       </div>
 
-      <Button text="Go To Home" color="#ca3e47" onClick={handleClick} />
+      <Button text={t("notFound.home")} color="#ca3e47" onClick={handleClick} />
 
       {/*<button className="nfs-btn" onClick={handleClick} style={{"--crl":"#0f0"}}><span>Go Home</span></button>*/}
-    </section>
+    </main>
   );
 };
 

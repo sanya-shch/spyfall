@@ -1,3 +1,4 @@
+import { GRADIENTS } from "../../app/palette";
 import { useState } from "react";
 
 import GradientButton from "../../components/GradientButton";
@@ -38,13 +39,17 @@ export function InvitePanel({ url }: Props) {
         onFocus={(event) => event.currentTarget.select()}
       />
       <div className="row">
-        <GradientButton colorOne="#0162c8" colorTwo="#55e7fc" onClick={copy}>
+        <GradientButton
+          colorOne={GRADIENTS.blue.from}
+          colorTwo={GRADIENTS.blue.to}
+          onClick={copy}
+        >
           {copied ? t("invite.copied") : t("invite.copy")}
         </GradientButton>
         {canShare && (
           <GradientButton
-            colorOne="#755bea"
-            colorTwo="#ff72c0"
+            colorOne={GRADIENTS.violet.from}
+            colorTwo={GRADIENTS.violet.to}
             onClick={() =>
               void navigator
                 .share({ title: "Spyfall", url })

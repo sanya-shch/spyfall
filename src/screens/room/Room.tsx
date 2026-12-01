@@ -1,3 +1,4 @@
+import { GRADIENTS } from "../../app/palette";
 import { useMemo, useState } from "react";
 
 import { useSession } from "../../app/hooks";
@@ -43,7 +44,7 @@ export function Room({ active, onLeave }: Props) {
   const isHost = kind === "host";
 
   return (
-    <section className="room">
+    <main className="room">
       <h1 className="game-title">SPYFALL</h1>
       <p className="muted room-code">{t("room.code", { code: view.code })}</p>
 
@@ -83,8 +84,8 @@ export function Room({ active, onLeave }: Props) {
 
       <div className="actions">
         <GradientButton
-          colorOne="#755bea"
-          colorTwo="#ff72c0"
+          colorOne={GRADIENTS.violet.from}
+          colorTwo={GRADIENTS.violet.to}
           onClick={() => setLeaving(true)}
         >
           {t(isHost ? "room.closeRoom" : "room.leave")}
@@ -101,6 +102,6 @@ export function Room({ active, onLeave }: Props) {
         onConfirm={onLeave}
         onCancel={() => setLeaving(false)}
       />
-    </section>
+    </main>
   );
 }

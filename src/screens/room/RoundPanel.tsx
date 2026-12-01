@@ -1,3 +1,4 @@
+import { GRADIENTS } from "../../app/palette";
 import { useState } from "react";
 
 import { nameOf } from "../../app/text";
@@ -57,8 +58,8 @@ export function RoundPanel({ view, online, hostNow, send }: Props) {
 
       {isSpy && (
         <GradientButton
-          colorOne="#0162c8"
-          colorTwo="#55e7fc"
+          colorOne={GRADIENTS.blue.from}
+          colorTwo={GRADIENTS.blue.to}
           onClick={() => setGuessOpen(true)}
         >
           {t("round.guess")}
@@ -92,8 +93,8 @@ export function RoundPanel({ view, online, hostNow, send }: Props) {
 
       {isHost && (
         <GradientButton
-          colorOne="#755bea"
-          colorTwo="#ff72c0"
+          colorOne={GRADIENTS.violet.from}
+          colorTwo={GRADIENTS.violet.to}
           onClick={() => setAbortOpen(true)}
         >
           {t("round.end")}

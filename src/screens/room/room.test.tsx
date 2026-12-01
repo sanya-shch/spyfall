@@ -12,7 +12,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { buildInviteUrl } from "../../app/invite";
 import type { ActiveSession } from "../../app/live";
-import { ToastContext } from "../../components/Toast/toast.context";
+import { ToastContext } from "../../components/Toast";
 import { createSeededRng } from "../../core";
 import { LOCS, pid } from "../../core/testing";
 import {

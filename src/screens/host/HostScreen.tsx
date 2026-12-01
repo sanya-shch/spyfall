@@ -46,9 +46,9 @@ const HostScreen = () => {
   }
 
   return (
-    <section className="entry-page">
+    <main className="entry-page">
       <h1 className="game-title">
-        <button className="game-title" onClick={() => navigate("/")}>
+        <button type="button" onClick={() => navigate("/")}>
           SPYFALL
         </button>
       </h1>
@@ -77,7 +77,7 @@ const HostScreen = () => {
       <p className={`info ${error ? "error" : ""}`} role="status">
         {error || t("entry.minPlayers")}
       </p>
-    </section>
+    </main>
   );
 };
 

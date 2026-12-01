@@ -1,3 +1,4 @@
+import { GRADIENTS } from "../../app/palette";
 import { useState } from "react";
 
 import GradientButton from "../../components/GradientButton";
@@ -102,8 +103,8 @@ export function Lobby({ view, online, inviteUrl, send }: Props) {
       {isHost ? (
         <div className="actions">
           <GradientButton
-            colorOne="#0162c8"
-            colorTwo="#55e7fc"
+            colorOne={GRADIENTS.blue.from}
+            colorTwo={GRADIENTS.blue.to}
             disabled={missing > 0}
             onClick={() => send({ type: "startRound" })}
           >

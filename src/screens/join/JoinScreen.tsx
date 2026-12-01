@@ -29,14 +29,14 @@ const JoinScreen = () => {
 
   const title = (
     <h1 className="game-title">
-      <button className="game-title" onClick={() => navigate("/")}>
+      <button type="button" onClick={() => navigate("/")}>
         SPYFALL
       </button>
     </h1>
   );
 
   return (
-    <section className="entry-page">
+    <main className="entry-page">
       {title}
       {roomId === "" ? (
         <PasteInvite />
@@ -50,7 +50,7 @@ const JoinScreen = () => {
           <Link to="/join">{t("entry.pasteAnother")}</Link>
         </div>
       )}
-    </section>
+    </main>
   );
 };
 

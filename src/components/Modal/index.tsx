@@ -1,3 +1,4 @@
+import { GRADIENTS } from "../../app/palette";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 
 import { useI18n } from "../../i18n";
@@ -25,7 +26,12 @@ export function Modal({ open, title, children, onClose }: ModalProps) {
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
+    if (open && !dialog.open) {
+      dialog.showModal();
+      // showModal() focuses the first control, which can be a decisive button
+      // (e.g. "Spy"). Focus the dialog itself so a stray Enter does nothing.
+      dialog.focus({ preventScroll: true });
+    }
     if (!open && dialog.open) dialog.close();
   }, [open]);
 
@@ -33,6 +39,7 @@ export function Modal({ open, title, children, onClose }: ModalProps) {
     <dialog
       ref={ref}
       className="modal"
+      tabIndex={-1}
       aria-labelledby={titleId}
       onCancel={(event) => {
         // Escape: let the owner decide instead of closing behind its back.
@@ -95,15 +102,15 @@ export function ConfirmDialog({
       <p className="modal-description">{description}</p>
       <div className="modal-actions">
         <GradientButton
-          colorOne="#0162c8"
-          colorTwo="#55e7fc"
+          colorOne={GRADIENTS.blue.from}
+          colorTwo={GRADIENTS.blue.to}
           onClick={onConfirm}
         >
           {confirmLabel}
         </GradientButton>
         <GradientButton
-          colorOne="#755bea"
-          colorTwo="#ff72c0"
+          colorOne={GRADIENTS.violet.from}
+          colorTwo={GRADIENTS.violet.to}
           onClick={onCancel}
         >
           {t("modal.cancel")}
