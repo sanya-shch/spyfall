@@ -4,7 +4,7 @@ import "./style.css";
 
 interface Props {
   children: ReactNode;
-  /** Strings are passed in because a boundary sits above context providers. */
+  // Strings are passed in because a boundary sits above context providers.
   title: string;
   action: string;
 }
@@ -13,10 +13,8 @@ interface State {
   failed: boolean;
 }
 
-/**
- * Last line of defence: a render error shows a way out instead of a blank page.
- * It sits at the top of the tree, so it cannot use hooks or translations itself.
- */
+// Last line of defence: a render error shows a way out instead of a blank page.
+// It sits at the top of the tree, so it cannot use hooks or translations itself.
 export class ErrorBoundary extends Component<Props, State> {
   override state: State = { failed: false };
 

@@ -1,11 +1,9 @@
-/**
- * Estimates the host's clock from ping/pong samples (NTP-style). The sample
- * with the smallest round trip is the most trustworthy, so it wins.
- */
+// Estimates the host's clock from ping/pong samples (NTP-style). The sample
+// with the smallest round trip is the most trustworthy, so it wins.
 export interface ClockSync {
-  /** One ping/pong exchange: local send time, local receive time, host time. */
+  // One ping/pong exchange: local send time, local receive time, host time.
   addSample(sentAt: number, receivedAt: number, hostNow: number): void;
-  /** A one-way timestamp (no RTT): only used until a real sample arrives. */
+  // A one-way timestamp (no RTT): only used until a real sample arrives.
   addRough(hostNow: number, receivedAt: number): void;
   offset(): number;
   hostNow(localNow: number): number;

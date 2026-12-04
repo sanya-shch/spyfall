@@ -5,7 +5,7 @@ import type { SessionStatus } from "../net";
 export const errorText = (t: Translate, code: GameError): string =>
   t(`error.${code}`);
 
-/** Message for a session that is no longer (or not yet) inside the room. */
+// Message for a session that is no longer (or not yet) inside the room.
 export function statusText(t: Translate, status: SessionStatus): string {
   switch (status) {
     case "kicked":
@@ -25,7 +25,6 @@ export const nameOf = (
   fallback = "?"
 ): string => view.players.find((p) => p.id === id)?.name ?? fallback;
 
-/** One sentence per way a round can end, for the result card and toasts. */
 export function describeRoundEnd(
   summary: RoundSummary,
   nameFor: (id: PlayerId) => string,

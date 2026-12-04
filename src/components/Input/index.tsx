@@ -11,7 +11,6 @@ interface Props extends Omit<
   onChange: (value: string) => void;
 }
 
-/** Floating-label text input. The label is a real <label> for screen readers. */
 const Input = ({ value, label, onChange, id, ...rest }: Props) => {
   const generated = useId();
   const inputId = id ?? generated;

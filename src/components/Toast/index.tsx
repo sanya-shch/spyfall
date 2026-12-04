@@ -17,7 +17,6 @@ export type ToastType = "info" | "success" | "danger";
 export interface ToastOptions {
   message: string;
   type?: ToastType;
-  /** Milliseconds before it goes away on its own. */
   autoClose?: number;
 }
 
@@ -25,7 +24,7 @@ export interface ToastApi {
   setToast(options: ToastOptions): void;
 }
 
-/** Without a provider (isolated tests) toasts are silently dropped. */
+// Without a provider (isolated tests) toasts are silently dropped.
 export const ToastContext = createContext<ToastApi>({
   setToast: () => undefined,
 });
@@ -37,10 +36,8 @@ interface ToastItem extends Required<ToastOptions> {
 const MAX_VISIBLE = 4;
 let nextId = 0;
 
-/**
- * Counts down while the toast is not paused, and remembers what is left, so
- * hovering or focusing a toast gives people time to read it.
- */
+// Counts down while the toast is not paused, and remembers what is left, so
+// hovering or focusing a toast gives people time to read it.
 function useAutoDismiss(ms: number, paused: boolean, onDone: () => void) {
   const remaining = useRef(ms);
   useEffect(() => {
@@ -98,10 +95,8 @@ function Toast({
   );
 }
 
-/**
- * Toasts in a polite live region, so screen readers announce them. The region
- * is always mounted: assistive tech only reports changes to existing regions.
- */
+// Toasts in a polite live region, so screen readers announce them. The region
+// is always mounted: assistive tech only reports changes to existing regions.
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 

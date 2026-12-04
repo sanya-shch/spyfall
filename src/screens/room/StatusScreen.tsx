@@ -1,5 +1,5 @@
 import { GRADIENTS } from "../../app/palette";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 import { errorText, statusText } from "../../app/text";
 import { loadName, saveName } from "../../app/storage";
@@ -14,13 +14,24 @@ interface Props {
   snapshot: SessionSnapshot;
   guest: GuestSession | undefined;
   onLeave: () => void;
+  // Offered when finding the host takes suspiciously long.
+  onRetry?: () => void;
 }
 
-/** Everything that is not "you are in the room": waiting, refused, removed, gone. */
-export function StatusScreen({ snapshot, guest, onLeave }: Props) {
+// How long to look for the host before suggesting that something is wrong.
+export const SLOW_AFTER_MS = 15_000;
+
+// Everything except "you are in the room": waiting, refused, removed, gone.
+export function StatusScreen({ snapshot, guest, onLeave, onRetry }: Props) {
   const { t } = useI18n();
   const { status, rejection } = snapshot;
   const waiting = status === "connecting" || status === "joining";
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!waiting) return setSlow(false);
+    const timer = setTimeout(() => setSlow(true), SLOW_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [waiting]);
   const canRetry =
     guest !== undefined &&
     status === "rejected" &&
@@ -39,6 +50,22 @@ export function StatusScreen({ snapshot, guest, onLeave }: Props) {
       <p className="notice" role="status">
         {message}
       </p>
+      {waiting && slow && (
+        <>
+          <p className="notice" role="status">
+            {t("status.slow")}
+          </p>
+          {onRetry && (
+            <GradientButton
+              colorOne={GRADIENTS.blue.from}
+              colorTwo={GRADIENTS.blue.to}
+              onClick={onRetry}
+            >
+              {t("status.reconnect")}
+            </GradientButton>
+          )}
+        </>
+      )}
       {snapshot.error && <p className="muted">{snapshot.error}</p>}
       {canRetry && <Retry guest={guest} />}
       <GradientButton

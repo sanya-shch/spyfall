@@ -13,7 +13,7 @@ interface Props {
   onClose: () => void;
 }
 
-/** The spy's all-in move: name the location now, and win or lose the round. */
+// The spy's all-in move: name the location now, and win or lose the round.
 export function GuessDialog({ open, locations, onGuess, onClose }: Props) {
   const { t, place, locale } = useI18n();
   const [selected, setSelected] = useState<LocationRef | null>(null);

@@ -10,14 +10,12 @@ interface ModalProps {
   open: boolean;
   title: string;
   children: ReactNode;
-  /** Omit for a dialog that can only be closed by the state that opened it. */
+  // Omit for a dialog that can only be closed by the state that opened it.
   onClose?: () => void;
 }
 
-/**
- * Accessible modal on the native <dialog> element: focus is trapped, Escape
- * and `aria-modal` come from the platform, and the page behind is inert.
- */
+// Accessible modal on the native <dialog> element: focus is trapped, Escape and
+// `aria-modal` come from the platform, and the page behind is inert.
 export function Modal({ open, title, children, onClose }: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();

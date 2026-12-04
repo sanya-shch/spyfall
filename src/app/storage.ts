@@ -1,6 +1,6 @@
 const NAME_KEY = "spyfall:name";
 
-/** localStorage can throw (private mode, blocked cookies): never let it crash the UI. */
+// localStorage can throw (private mode, blocked cookies): never crash the UI.
 export function loadName(): string {
   try {
     return localStorage.getItem(NAME_KEY) ?? "";

@@ -10,27 +10,29 @@ import {
 } from "react";
 
 import type { ActiveSession } from "./live";
+import { clearSaved } from "./saved-session";
 
 interface SessionContextValue {
   active: ActiveSession | null;
-  /** Makes `next` the current session; any previous one is closed. */
+  // Makes `next` the current session; any previous one is closed.
   begin(next: ActiveSession): void;
-  /** Closes the current session. Safe to call when there is none. */
   end(): Promise<void>;
 }
 
 const SessionContext = createContext<SessionContextValue | null>(null);
 
-/** Holds the one live room session so screens can come and go around it. */
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [active, setActive] = useState<ActiveSession | null>(null);
   const current = useRef<ActiveSession | null>(null);
 
   const end = useCallback(async () => {
+    // An explicit leave: nothing to come back to after a reload.
+    clearSaved();
     const previous = current.current;
     current.current = null;
     setActive(null);
-    await previous?.session.close();
+    // The farewell takes a moment on the wire; the UI does not wait for it.
+    void previous?.session.close().catch(() => undefined);
   }, []);
 
   const begin = useCallback((next: ActiveSession) => {

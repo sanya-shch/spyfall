@@ -21,7 +21,6 @@ interface Ripple {
 
 let nextRipple = 0;
 
-/** Gradient pill button with a ripple that is plain React state, not DOM poking. */
 const GradientButton = ({
   children,
   colorOne,

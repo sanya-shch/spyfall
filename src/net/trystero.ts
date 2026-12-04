@@ -6,7 +6,7 @@ import type {
   Unsubscribe,
 } from "./transport";
 
-/** Distinguishes our rooms from other apps on the shared public relays. */
+// Distinguishes our rooms from other apps on the shared public relays.
 export const APP_ID = "sanya-shch/spyfall";
 
 /**
@@ -53,21 +53,23 @@ export interface TrysteroDeps {
 
 export interface TrysteroOptions {
   readonly appId?: string;
-  /** Extra WebRTC config, e.g. TURN servers for strict NATs. */
+  // Extra WebRTC config, e.g. TURN servers for strict NATs.
   readonly rtcConfig?: RTCConfiguration;
   readonly turnConfig?: readonly {
     urls: string | string[];
     username?: string;
     credential?: string;
   }[];
-  /** `"none"` gives every tab a fresh identity: handy to test with two tabs. */
+  // `"none"` gives every tab a fresh identity: handy to test with two tabs.
   readonly identity?: "local" | "none";
+  // Custom Nostr relays (defaults to the library's public ones).
+  readonly relayUrls?: readonly string[];
   readonly maxUsers?: number;
-  /** Injected for tests; defaults to the real library, loaded on demand. */
+  // Injected for tests; defaults to the real library, loaded on demand.
   readonly deps?: TrysteroDeps;
 }
 
-/** Messages are tiny JSON; anything bigger is dropped by the library. */
+// Messages are tiny JSON; anything bigger is dropped by the library.
 const MAX_RECEIVE_BYTES = 64 * 1024;
 
 const TO_HOST = "toHost";
@@ -92,6 +94,9 @@ function baseConfig(options: TrysteroOptions, plugin: unknown) {
     ...(options.identity ? { identity: options.identity } : {}),
     ...(options.rtcConfig ? { rtcConfig: options.rtcConfig } : {}),
     ...(options.turnConfig ? { turnConfig: options.turnConfig } : {}),
+    ...(options.relayUrls?.length
+      ? { relayConfig: { urls: [...options.relayUrls] } }
+      : {}),
   };
 }
 
@@ -136,7 +141,7 @@ export async function createTrysteroHostTransport(
     role: "host",
     ready: room.ready.then(() => identity),
     sendToGuest: (userId, message) =>
-      swallow(fromHost.send(message, { target: userId }), report),
+      fromHost.send(message, { target: userId }).catch(report),
     onGuestMessage: (handler) =>
       toHost.onMessage((data, context) => {
         if (context.userId !== identity.selfId) handler(context.userId, data);
@@ -160,7 +165,7 @@ export async function createTrysteroHostTransport(
   };
 }
 
-/** Guest side: `roomId` is the full invite id, including the host's key. */
+// Guest side: `roomId` is the full invite id, including the host's key.
 export async function createTrysteroGuestTransport(
   roomId: string,
   options: TrysteroOptions = {}
@@ -187,7 +192,7 @@ export async function createTrysteroGuestTransport(
     hostId,
     ready: room.ready.then(() => identity),
     sendToHost: (message) =>
-      swallow(toHost.send(message, { target: hostId }), report),
+      toHost.send(message, { target: hostId }).catch(report),
     onHostMessage: (handler) =>
       fromHost.onMessage((data, context) => {
         // Belt and braces: the library enforces the role, we also pin the id.

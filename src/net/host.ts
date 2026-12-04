@@ -32,26 +32,33 @@ import type { HostTransport } from "./transport";
 export interface HostSessionOptions {
   readonly transport: HostTransport;
   readonly clock: Clock;
-  /** Use a crypto RNG in production. */
+  // Use a crypto RNG in production.
   readonly rng: Rng;
   readonly pool: readonly LocationRef[];
   readonly code: string;
   readonly hostName: string;
   readonly settings?: Partial<RoomSettings>;
-  /** How long a dropped player keeps their seat before being removed. */
+  // Continue a room after a page reload instead of creating a new one. It must
+  // already be valid (see `parseRoomState`) and belong to this host's identity.
+  readonly initialState?: RoomState;
+  // Called with every accepted state, e.g. to persist it.
+  readonly onStateChange?: (state: RoomState) => void;
+  // How long a dropped player keeps their seat before being removed.
   readonly graceMs?: number;
-  /** Per-guest message budget: burst size and sustained rate. */
+  // Per-guest message budget: burst size and sustained rate.
   readonly rateLimit?: { readonly burst: number; readonly perSecond: number };
 }
 
 export interface HostSession extends Session {
-  /** The authoritative state, secrets included. For tests and debugging only. */
+  // The authoritative state, secrets included. For tests and debugging only.
   getAuthoritativeState(): RoomState;
-  /** Shareable id for the invite link. */
   readonly roomId: string;
 }
 
 const DEFAULT_GRACE_MS = 30_000;
+// After a goodbye ("closed", "kicked") the connection must stay up for a
+// moment: tearing it down in the same tick can drop the very message.
+export const FAREWELL_MS = 250;
 const DEFAULT_RATE = { burst: 40, perSecond: 20 } as const;
 
 /**
@@ -71,15 +78,22 @@ export async function createHostSession(
   const graceMs = options.graceMs ?? DEFAULT_GRACE_MS;
   const rate = options.rateLimit ?? DEFAULT_RATE;
 
-  const created = createRoom({
-    code: options.code,
-    hostId: selfId,
-    hostName: options.hostName,
-    ...(options.settings ? { settings: options.settings } : {}),
-  });
-  if (!created.ok) throw new Error(`cannot create room: ${created.error}`);
-
-  let state: RoomState = created.state;
+  let state: RoomState;
+  if (options.initialState) {
+    if (options.initialState.hostId !== selfId) {
+      throw new Error("cannot resume: this browser is not that room's host");
+    }
+    state = options.initialState;
+  } else {
+    const created = createRoom({
+      code: options.code,
+      hostId: selfId,
+      hostName: options.hostName,
+      ...(options.settings ? { settings: options.settings } : {}),
+    });
+    if (!created.ok) throw new Error(`cannot create room: ${created.error}`);
+    state = created.state;
+  }
   let seq = 0;
   let closed = false;
   let rejections = 0;
@@ -96,10 +110,8 @@ export async function createHostSession(
     online: [selfId],
   });
 
-  // --- outgoing --------------------------------------------------------------
-
   const send = (to: string, message: HostMessage) =>
-    transport.sendToGuest(to, message);
+    void transport.sendToGuest(to, message);
 
   const isPlayer = (id: string) => state.players.some((p) => p.id === id);
 
@@ -115,7 +127,7 @@ export async function createHostSession(
     };
   }
 
-  /** Pushes the new state to everyone who is seated and connected. */
+  // Pushes the new state to everyone who is seated and connected.
   function publish(events: readonly GameEvent[] = []) {
     seq += 1;
     for (const id of online) {
@@ -129,8 +141,6 @@ export async function createHostSession(
       eventSeq: events.length > 0 ? previous.eventSeq + 1 : previous.eventSeq,
     });
   }
-
-  // --- the phase clock -------------------------------------------------------
 
   /**
    * One timer for whatever is time-bound right now: the round while playing,
@@ -166,13 +176,12 @@ export async function createHostSession(
     );
   }
 
-  // --- the one place state changes -------------------------------------------
-
   function apply(action: Action): GameError | null {
     const result = applyAction(state, action);
     if (!result.ok) return result.error;
     state = result.state;
     schedulePhaseTimer();
+    options.onStateChange?.(state);
     publish(result.events);
     return null;
   }
@@ -244,12 +253,12 @@ export async function createHostSession(
     if (intent.type === "leave") {
       send(by, { v: PROTOCOL_VERSION, t: "left" });
     } else if (intent.type === "kick") {
-      send(intent.target, { v: PROTOCOL_VERSION, t: "kicked" });
-      transport.ban(intent.target);
+      const target = intent.target;
+      void transport
+        .sendToGuest(target, { v: PROTOCOL_VERSION, t: "kicked" })
+        .then(() => clock.setTimeout(() => transport.ban(target), FAREWELL_MS));
     }
   }
-
-  // --- incoming --------------------------------------------------------------
 
   const bucketFor = (id: string) => {
     let bucket = buckets.get(id);
@@ -259,6 +268,21 @@ export async function createHostSession(
     }
     return bucket;
   };
+
+  // A player who is not connected keeps their seat for `graceMs`, then it
+  // is freed.
+  function startGrace(userId: string) {
+    graceTimers.get(userId)?.();
+    graceTimers.set(
+      userId,
+      clock.setTimeout(() => {
+        graceTimers.delete(userId);
+        if (!online.has(userId) && isPlayer(userId)) {
+          apply({ type: "leave", by: userId, at: clock.now() });
+        }
+      }, graceMs)
+    );
+  }
 
   const unsubscribers = [
     transport.onGuestMessage((from, raw) => {
@@ -309,16 +333,7 @@ export async function createHostSession(
       buckets.delete(userId);
       if (closed || !isPlayer(userId)) return;
       publish();
-      graceTimers.get(userId)?.();
-      graceTimers.set(
-        userId,
-        clock.setTimeout(() => {
-          graceTimers.delete(userId);
-          if (!online.has(userId) && isPlayer(userId)) {
-            apply({ type: "leave", by: userId, at: clock.now() });
-          }
-        }, graceMs)
-      );
+      startGrace(userId);
     }),
 
     transport.onError((error) => {
@@ -326,17 +341,36 @@ export async function createHostSession(
     }),
   ];
 
+  if (options.initialState) {
+    // Resumed after a reload: nobody is connected yet. Whoever does not come
+    // back within the grace period loses their seat, like any dropped player.
+    schedulePhaseTimer();
+    options.onStateChange?.(state);
+    for (const player of state.players) {
+      if (player.id !== selfId) startGrace(player.id);
+    }
+  }
+
   async function close() {
     if (closed) return;
     closed = true;
-    for (const id of online) {
-      if (id !== selfId) send(id, { v: PROTOCOL_VERSION, t: "closed" });
-    }
+    const farewells = [...online]
+      .filter((id) => id !== selfId)
+      .map((id) =>
+        transport.sendToGuest(id, { v: PROTOCOL_VERSION, t: "closed" })
+      );
     phaseTimer?.();
     for (const cancel of graceTimers.values()) cancel();
     graceTimers.clear();
     for (const off of unsubscribers) off();
     store.set({ status: "closed" });
+    // Let the goodbyes leave before the connection goes away.
+    await Promise.allSettled(farewells);
+    if (farewells.length > 0) {
+      await new Promise<void>((resolve) =>
+        clock.setTimeout(resolve, FAREWELL_MS)
+      );
+    }
     await transport.close();
   }
 

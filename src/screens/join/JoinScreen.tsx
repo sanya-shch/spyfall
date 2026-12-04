@@ -21,7 +21,7 @@ const arrow = (
   </svg>
 );
 
-/** `/join`: paste an invite. `/join/:roomId`: pick a name and enter. */
+// `/join`: paste an invite. `/join/:roomId`: pick a name and enter.
 const JoinScreen = () => {
   const { roomId = "" } = useParams();
   const navigate = useNavigate();

@@ -8,11 +8,11 @@ interface Props {
   online: ReadonlySet<PlayerId>;
   you: PlayerId;
   hostId: PlayerId;
-  /** Only these take part in the running round; others are waiting. */
+  // Only these take part in the running round; others are waiting.
   participants?: readonly PlayerId[];
-  /** Lobby: the host may remove players. */
+  // Lobby: the host may remove players.
   onKick?: (id: PlayerId) => void;
-  /** Round: civilians cross off suspects locally. */
+  // Round: civilians cross off suspects locally.
   struck?: ReadonlySet<PlayerId>;
   onToggleStrike?: (id: PlayerId) => void;
   onAccuse?: (id: PlayerId) => void;

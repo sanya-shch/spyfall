@@ -6,10 +6,8 @@ const INVITE_ID_RE = new RegExp(
 
 export const isInviteId = (value: string): boolean => INVITE_ID_RE.test(value);
 
-/**
- * Link that carries the full room id. The part after `~` is the host's
- * verified key, which is what lets a guest know it is talking to the real host.
- */
+// Link that carries the full room id. The part after `~` is the host's verified
+// key, which is what lets a guest know it is talking to the real host.
 export function buildInviteUrl(
   roomId: string,
   location: Pick<Location, "origin" | "pathname"> = window.location
@@ -17,7 +15,7 @@ export function buildInviteUrl(
   return `${location.origin}${location.pathname}#/join/${encodeURIComponent(roomId)}`;
 }
 
-/** Accepts a pasted invite link or a bare room id. Returns `null` if neither. */
+// Accepts a pasted invite link or a bare room id. Returns `null` if neither.
 export function parseInvite(input: string): string | null {
   const text = input.trim();
   const marker = "#/join/";

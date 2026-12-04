@@ -7,7 +7,7 @@ import { InviteQr } from "./InviteQr";
 
 afterEach(cleanup);
 
-/** Rasterises the rendered SVG path the way a camera would see it. */
+// Rasterises the rendered SVG path the way a camera would see it.
 function rasterise(svg: Element, scale = 6) {
   const [, , size] = (svg.getAttribute("viewBox") ?? "").split(" ").map(Number);
   const dark = new Set<string>();

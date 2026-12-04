@@ -1,4 +1,4 @@
-/** Ukrainian names of the locations. English names travel with the game state. */
+// Ukrainian names of the locations. English names travel with the game state.
 export const placesUk: Readonly<Record<string, string>> = {
   beach: "Пляж",
   cinema: "Кінотеатр",

@@ -3,15 +3,12 @@ import { useEffect, useReducer, useSyncExternalStore } from "react";
 import { type Timer, remainingMs } from "../core";
 import type { Session, SessionSnapshot } from "../net";
 
-/** Subscribes a component to a session (host or guest alike). */
 export function useSession(session: Session): SessionSnapshot {
   return useSyncExternalStore(session.subscribe, session.getSnapshot);
 }
 
-/**
- * Remaining time of a timer on the host's clock. Re-renders while it runs and
- * stays still while paused, instead of ticking forever.
- */
+// Remaining time of a timer on the host's clock. Re-renders while it runs and
+// stays still while paused, instead of ticking forever.
 export function useRemainingMs(
   timer: Timer,
   hostNow: () => number,

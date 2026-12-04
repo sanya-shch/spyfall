@@ -6,7 +6,7 @@ import { useI18n } from "../../i18n";
 interface Props {
   timer: Timer;
   hostNow: () => number;
-  /** Optional accessible name, e.g. "Time left to vote". */
+  // Optional accessible name, e.g. "Time left to vote".
   label?: string;
 }
 

@@ -85,7 +85,7 @@ async function setup(guestCount: number) {
     if (s.stage.phase === "lobby") throw new Error("no round");
     return s.stage.round;
   };
-  /** Runs `fn` (a non-UI action) and lets the network settle. */
+  // Runs `fn` (a non-UI action) and lets the network settle.
   const act2 = (fn: () => void) =>
     act(async () => {
       fn();

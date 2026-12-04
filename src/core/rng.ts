@@ -1,6 +1,6 @@
-/** Source of uniform random integers. Inject it so tests can be deterministic. */
+// Source of uniform random integers. Inject it so tests can be deterministic.
 export interface Rng {
-  /** Uniform integer in `[0, maxExclusive)`. */
+  // Uniform integer in `[0, maxExclusive)`.
   int(maxExclusive: number): number;
 }
 
@@ -26,7 +26,7 @@ export function uniformInt(next32: () => number, maxExclusive: number): number {
   }
 }
 
-/** Cryptographically strong RNG: use it for dealing roles and locations. */
+// Cryptographically strong RNG: use it for dealing roles and locations.
 export function createCryptoRng(
   source: Pick<Crypto, "getRandomValues"> = globalThis.crypto
 ): Rng {
@@ -38,7 +38,7 @@ export function createCryptoRng(
   return { int: (maxExclusive) => uniformInt(next32, maxExclusive) };
 }
 
-/** Deterministic RNG (mulberry32) for tests and replays. Not for production. */
+// Deterministic RNG (mulberry32) for tests and replays. Not for production.
 export function createSeededRng(seed: number): Rng {
   let state = seed >>> 0;
   const next32 = () => {
@@ -51,7 +51,7 @@ export function createSeededRng(seed: number): Rng {
   return { int: (maxExclusive) => uniformInt(next32, maxExclusive) };
 }
 
-/** Fisher–Yates. Returns a new array and leaves the input untouched. */
+// Fisher–Yates. Returns a new array and leaves the input untouched.
 export function shuffle<T>(items: readonly T[], rng: Rng): T[] {
   const out = [...items];
   for (let i = out.length - 1; i > 0; i--) {

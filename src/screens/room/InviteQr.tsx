@@ -5,10 +5,8 @@ import { useI18n } from "../../i18n";
 
 const QUIET_ZONE = 4;
 
-/**
- * QR code drawn as one SVG path (no innerHTML), so a phone can join by
- * pointing its camera at the host's screen.
- */
+// QR code drawn as one SVG path (no innerHTML), so a phone can join by pointing
+// its camera at the host's screen.
 export function InviteQr({ url }: { url: string }) {
   const { t } = useI18n();
 

@@ -1,4 +1,5 @@
 export { createDeal, type DealInput } from "./deal";
+export { checkRoomInvariants, rebaseTime } from "./invariants";
 export {
   ROOM_CODE_ALPHABET,
   ROOM_CODE_LENGTH,

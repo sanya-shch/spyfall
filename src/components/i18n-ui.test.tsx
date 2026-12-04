@@ -5,6 +5,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import App from "../App";
+import { SessionProvider } from "../app/session-context";
 import { I18nProvider, useI18n } from "../i18n";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { LanguageSwitch } from "./LanguageSwitch";
@@ -18,9 +19,11 @@ afterEach(cleanup);
 const at = (path: string, initial?: "en" | "uk") =>
   render(
     <I18nProvider {...(initial ? { initial } : {})}>
-      <MemoryRouter initialEntries={[path]}>
-        <App />
-      </MemoryRouter>
+      <SessionProvider>
+        <MemoryRouter initialEntries={[path]}>
+          <App />
+        </MemoryRouter>
+      </SessionProvider>
     </I18nProvider>
   );
 

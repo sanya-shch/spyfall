@@ -4,7 +4,7 @@ import { type RoomView, createSeededRng } from "../core";
 import { LOCS, pid } from "../core/testing";
 import { type ManualClock, createManualClock } from "./clock";
 import { createGuestSession, type GuestSession } from "./guest";
-import { createHostSession, type HostSession } from "./host";
+import { FAREWELL_MS, createHostSession, type HostSession } from "./host";
 import { createMemoryNetwork } from "./memory-transport";
 import type { Intent } from "./protocol";
 import type { Session } from "./session";
@@ -16,7 +16,7 @@ interface Fixture {
   clock: ManualClock;
   host: HostSession;
   guests: GuestSession[];
-  /** Every session by player id, the host included. */
+  // Every session by player id, the host included.
   sessions: Map<string, Session>;
   flush: () => Promise<void>;
   view: (id: string) => RoomView;
@@ -318,6 +318,9 @@ describe("authority", () => {
     expect(f.host.getAuthoritativeState().banned).toEqual([pid(2)]);
     expect(f.view(HOST).players.map((p) => p.id)).not.toContain(pid(2));
 
+    // The ban follows the goodbye by a short grace period.
+    f.clock.advance(FAREWELL_MS);
+    await f.flush();
     const retry = f.net.createGuest(pid(2), f.host.roomId);
     const errors: string[] = [];
     retry.onError((e) => errors.push(e.code));

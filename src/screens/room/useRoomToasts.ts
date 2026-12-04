@@ -5,10 +5,8 @@ import { useToast } from "../../app/toast";
 import { useI18n } from "../../i18n";
 import type { SessionSnapshot } from "../../net";
 
-/**
- * Turns session events into toasts. Names are cached because a player who just
- * left is no longer in the latest view but still deserves a readable message.
- */
+// Turns session events into toasts. Names are cached because a player who just
+// left is no longer in the latest view but still deserves a readable message.
 export function useRoomToasts(snapshot: SessionSnapshot): void {
   const { setToast } = useToast();
   const { t } = useI18n();

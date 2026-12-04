@@ -9,7 +9,6 @@ interface Props {
   url: string;
 }
 
-/** Shows the invite link with copy, native share (where supported) and a QR code. */
 export function InvitePanel({ url }: Props) {
   const { t } = useI18n();
   const [copied, setCopied] = useState(false);

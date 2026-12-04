@@ -1,6 +1,6 @@
 export type Cancel = () => void;
 
-/** Injected time source so timers and rate limits are testable. */
+// Injected time source so timers and rate limits are testable.
 export interface Clock {
   now(): number;
   setTimeout(fn: () => void, ms: number): Cancel;
@@ -15,7 +15,7 @@ export const systemClock: Clock = {
 };
 
 export interface ManualClock extends Clock {
-  /** Moves time forward, firing due timers in order (also ones they schedule). */
+  // Moves time forward, firing due timers in order (also ones they schedule).
   advance(ms: number): void;
   readonly pending: number;
 }

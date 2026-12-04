@@ -1,4 +1,4 @@
-/** A message is a string, or one string per plural form (selected by `count`). */
+// A message is a string, or one string per plural form (selected by `count`).
 export type Entry =
   | string
   | {
@@ -8,10 +8,21 @@ export type Entry =
       readonly other: string;
     };
 
-/** English is the source of truth: every other language must define the same keys. */
+// English is the source of truth: other languages must define the same keys.
 export const en = {
   "lang.label": "Language",
   "loader.label": "Loading",
+
+  "resume.title": "Unfinished game",
+  "resume.activeTitle": "Your game is still running",
+  "resume.return": "Back to the game",
+  "resume.host": "Your room {code} is still open. Players can come back.",
+  "resume.guest": "You were playing in room {code}.",
+  "resume.continue": "Continue",
+  "resume.discard": "Forget it",
+  "resume.restoring": "Restoring your game…",
+  "resume.failed":
+    "Could not restore the game. It may have ended, or this browser can no longer host it.",
 
   "notFound.title": "Page not found",
   "notFound.home": "Go To Home",
@@ -140,6 +151,9 @@ export const en = {
 
   "status.connecting":
     "Looking for the host… If this takes long, ask them to keep their tab open.",
+  "status.slow":
+    "Still looking for the host. Check that their tab is open and that your network allows direct connections (some VPNs and strict networks block them).",
+  "status.reconnect": "Try again",
   "status.cancel": "Cancel",
   "status.back": "Back to start",
   "status.retryLabel": "another name",

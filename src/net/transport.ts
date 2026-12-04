@@ -15,9 +15,9 @@ export interface TransportError {
 }
 
 export interface TransportIdentity {
-  /** Verified, persistent id of this participant. It is the `PlayerId`. */
+  // Verified, persistent id of this participant. It is the `PlayerId`.
   readonly selfId: string;
-  /** Shareable id: guests join with it, and it pins who the host is. */
+  // Shareable id: guests join with it, and it pins who the host is.
   readonly roomId: string;
 }
 
@@ -29,24 +29,26 @@ interface BaseTransport {
 
 export interface HostTransport extends BaseTransport {
   readonly role: "host";
-  sendToGuest(userId: string, message: unknown): void;
+  // Resolves when the message has been handed to the connection; never rejects.
+  sendToGuest(userId: string, message: unknown): Promise<void>;
   onGuestMessage(
     handler: (from: string, message: unknown) => void
   ): Unsubscribe;
-  /** Called for guests already present too (replay), then for new ones. */
+  // Called for guests already present too (replay), then for new ones.
   onGuestJoin(handler: (userId: string) => void): Unsubscribe;
   onGuestLeave(handler: (userId: string) => void): Unsubscribe;
-  /** Cuts the user off at the transport level and refuses reconnects. */
+  // Cuts the user off at the transport level and refuses reconnects.
   ban(userId: string): void;
 }
 
 export interface GuestTransport extends BaseTransport {
   readonly role: "guest";
-  /** Verified host id, derived from the room id. */
+  // Verified host id, derived from the room id.
   readonly hostId: string;
-  sendToHost(message: unknown): void;
-  /** Only messages verified to come from the host are delivered. */
+  // Resolves when the message has been handed to the connection; never rejects.
+  sendToHost(message: unknown): Promise<void>;
+  // Only messages verified to come from the host are delivered.
   onHostMessage(handler: (message: unknown) => void): Unsubscribe;
-  /** Fires with the current state, then on every change. */
+  // Fires with the current state, then on every change.
   onHostPresence(handler: (online: boolean) => void): Unsubscribe;
 }

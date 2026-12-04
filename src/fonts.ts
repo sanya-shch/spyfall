@@ -1,7 +1,5 @@
-/**
- * Self-hosted fonts (no requests to Google, works offline, no layout flash).
- * Poppins has no Cyrillic, so Montserrat's Cyrillic subset backs it up per glyph.
- */
+// Self-hosted fonts (no requests to Google, works offline, no layout flash).
+// Poppins has no Cyrillic, so Montserrat's Cyrillic subset backs it up per glyph.
 import "@fontsource/comfortaa/latin-400.css";
 import "@fontsource/comfortaa/latin-700.css";
 import "@fontsource/comfortaa/cyrillic-400.css";

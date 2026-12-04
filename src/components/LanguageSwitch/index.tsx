@@ -4,7 +4,6 @@ import "./style.css";
 
 const LABELS: Record<Locale, string> = { en: "EN", uk: "UA" };
 
-/** Two-state language toggle, always reachable in the top corner. */
 export function LanguageSwitch() {
   const { locale, setLocale, t } = useI18n();
   return (

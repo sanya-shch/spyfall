@@ -19,7 +19,7 @@ import type {
 
 const fail = (error: GameError): ActionResult => ({ ok: false, error });
 
-/** Every accepted change goes through here so `rev` stays exact. */
+// Every accepted change goes through here so `rev` stays exact.
 const commit = (
   base: RoomState,
   patch: Partial<Omit<RoomState, "rev">>,
@@ -84,8 +84,6 @@ export function createRoom(input: CreateRoomInput): ActionResult {
   };
 }
 
-// --- timer ------------------------------------------------------------------
-
 const pauseTimer = (timer: Timer, at: number): Timer =>
   timer.status === "running"
     ? { status: "paused", remainingMs: Math.max(0, timer.deadlineAt - at) }
@@ -101,8 +99,6 @@ export function remainingMs(timer: Timer, now: number): number {
     ? timer.remainingMs
     : Math.max(0, timer.deadlineAt - now);
 }
-
-// --- round lifecycle helpers ------------------------------------------------
 
 function finishRound(
   state: RoomState,
@@ -163,7 +159,7 @@ function resumePlaying(
   );
 }
 
-/** Closes the vote when every eligible voter has cast a ballot. */
+// Closes the vote when every eligible voter has cast a ballot.
 function settleVote(
   state: RoomState,
   round: Round,
@@ -217,8 +213,6 @@ function settleVote(
     events
   );
 }
-
-// --- membership -------------------------------------------------------------
 
 function removePlayer(
   state: RoomState,
@@ -318,12 +312,8 @@ function validateDeal(
   return locationList.some((l) => l.id === location.id);
 }
 
-// --- reducer ----------------------------------------------------------------
-
-/**
- * Pure state machine. Peers are untrusted, so bad input yields
- * `{ ok: false, error }`; it never throws and never mutates its arguments.
- */
+// Pure state machine. Peers are untrusted, so bad input yields `{ ok: false,
+// error }`; it never throws and never mutates its arguments.
 export function applyAction(state: RoomState, action: Action): ActionResult {
   const { by, at } = action;
 

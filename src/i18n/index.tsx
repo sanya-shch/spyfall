@@ -26,7 +26,7 @@ export type Translate = (key: MessageKey, params?: Params) => string;
 const isLocale = (value: unknown): value is Locale =>
   typeof value === "string" && (LOCALES as readonly string[]).includes(value);
 
-/** Saved choice first, then the browser's languages, then English. */
+// Saved choice first, then the browser's languages, then English.
 export function detectLocale(
   stored: string | null,
   languages: readonly string[]
@@ -62,7 +62,7 @@ export function createTranslator(locale: Locale): Translate {
 export interface I18n {
   readonly locale: Locale;
   readonly t: Translate;
-  /** Display name of a location; the wire only carries the English one. */
+  // Display name of a location; the wire only carries the English one.
   readonly place: (id: string, fallback: string) => string;
   readonly setLocale: (locale: Locale) => void;
 }
@@ -75,7 +75,7 @@ const build = (locale: Locale, setLocale: (l: Locale) => void): I18n => ({
   setLocale,
 });
 
-/** Without a provider (tests, isolated components) everything is English. */
+// Without a provider (tests, isolated components) everything is English.
 const I18nContext = createContext<I18n>(build("en", () => undefined));
 
 function readStored(): string | null {
@@ -91,7 +91,7 @@ export function I18nProvider({
   initial,
 }: {
   children: ReactNode;
-  /** Forces a language (tests); otherwise detected from storage and the browser. */
+  // Forces a language (tests); otherwise detected from storage and the browser.
   initial?: Locale;
 }) {
   const [locale, setLocaleState] = useState<Locale>(

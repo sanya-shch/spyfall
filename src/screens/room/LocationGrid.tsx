@@ -6,7 +6,7 @@ const images = IMAGES as Record<string, string>;
 
 interface Props {
   locations: readonly LocationRef[];
-  /** Spies cross off places they have ruled out. */
+  // Spies cross off places they have ruled out.
   canStrike: boolean;
   struck: ReadonlySet<string>;
   onToggle: (id: string) => void;

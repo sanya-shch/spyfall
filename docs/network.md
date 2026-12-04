@@ -64,8 +64,20 @@ Guest → host: `join {name}`, `intent {…}`, `ping {n}`. Host → guest:
 - A guest that drops keeps its seat for 30 s (`graceMs`). Returning restores the
   same role, points and view; staying away removes the player, which can cancel
   a round (spy gone, fewer than three left).
-- Host drops: guests show `hostLost` and re-join automatically if the host's
-  tab comes back (the in-memory state survives a network blip, not a reload).
+- **Reloading the host's page.** The host saves the full room state (validated
+  by a schema and the game's invariants when it is read back) after every
+  change. On reload it resumes the same room under the same verified identity,
+  so the invite link still works and guests reconnect by themselves. Time spent
+  away does not count against the round or an open vote (`rebaseTime`); anyone
+  who does not return within the grace period loses their seat. Saved games are
+  forgotten after 3 hours or when the host leaves on purpose.
+- A guest's page reload simply joins again with the same identity and name.
+- Host drops: guests show `hostLost` and re-join automatically when the host
+  comes back.
+- **Goodbyes.** `closed` and `kicked` are sent first and the connection is torn
+  down only after the send completes plus a short grace (`FAREWELL_MS`).
+  Closing in the same tick can drop the very message: this was found by the
+  end-to-end tests, not by the in-memory ones.
 - Kick = `kicked` message + library-level ban. Banned players are refused at the
   transport; the ban follows the `userId`.
 
@@ -87,22 +99,25 @@ Guest → host: `join {name}`, `intent {…}`, `ping {n}`. Host → guest:
 - **Local testing**: tabs of one browser profile share a `userId`. Use a private
   window or pass `identity: "none"`.
 
-## What is and is not tested
+## What is tested
 
-Covered by automated tests: protocol schemas, the session logic over an
-in-memory network (joins, roles and secret hygiene audited on every wire
-message, rate limiting, malformed input, grace periods, kicks and bans, the
-round clock, host loss and recovery, clock sync), and the Trystero adapter
-against a fake room that models verified ids, roles and presence.
+- Protocol schemas, the session logic over an in-memory network (joins, roles
+  and secret hygiene audited on every wire message, rate limiting, malformed
+  input, grace periods, resume, goodbyes, kicks and bans, the round clock,
+  clock sync) and the Trystero adapter against a fake room.
+- **End to end, against the real library**: `npm run e2e` starts a local Nostr
+  relay (`e2e/relay.mjs`) and the app, then drives several real browser
+  contexts (each with its own identity) through the scenarios listed in the
+  README. Real WebRTC, real verified identities, real roles.
 
-**Not covered:** a live Trystero connection (real relays and WebRTC). The
-adapter is written against the documented 0.27 API but has not been exercised
-end to end. Manual checklist before relying on it:
+The end-to-end run starts with a **preflight**: two peer connections in one
+page must exchange a message. If that fails the whole run stops with an
+explanation (no network address, or a blocked local network such as macOS's
+Local Network permission), because every scenario depends on it. Players can hit
+the same wall in real life (VPNs, strict networks), which is why a guest who
+cannot find the host for 15 s is told so and offered "Try again" (a reload that
+rejoins the saved seat), and why a TURN server is on the publishing checklist.
 
-1. Host creates a room in a normal window; guest opens the invite link in a
-   private window (or another device).
-2. Both see each other in the lobby; refresh the guest tab and confirm the seat
-   is restored.
-3. Start a round with three or more browsers; check each sees only their role.
-4. Close the host tab: guests show the host-lost state.
-5. Test a phone on mobile data to see whether TURN is needed.
+Still worth checking by hand, because they depend on networks the tests cannot
+reproduce: a phone on mobile data (TURN), Safari/iOS and Firefox, and the
+public relays. See `docs/publishing.md`.

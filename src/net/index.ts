@@ -34,6 +34,7 @@ export {
   type Session,
   type SessionSnapshot,
   type SessionStatus,
+  initialSnapshot,
 } from "./session";
 export type {
   GuestTransport,
@@ -48,3 +49,4 @@ export {
   createTrysteroGuestTransport,
   createTrysteroHostTransport,
 } from "./trystero";
+export { RoomStateSchema, parseRoomState } from "./state-schema";

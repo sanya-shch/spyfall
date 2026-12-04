@@ -124,14 +124,6 @@ const locations = [
     title: "Pirate Ship",
     id: "pirate",
   },
-  // {
-  //     img: "polar-bear.png",
-  //     title: "Polar Station",
-  // },
-  // {
-  //     img: "arctic.png",
-  //     title: "Arctic station",
-  // },
   {
     img: "arctic.png",
     title: "Polar Station",
@@ -164,7 +156,7 @@ const locations = [
   },
   {
     img: "bus-stop.png",
-    title: "Bus stop",
+    title: "Bus Stop",
     id: "bus",
   },
   {
@@ -177,10 +169,6 @@ const locations = [
     title: "Library",
     id: "library",
   },
-  // {
-  //     img: "fencing.png",
-  //     title: "Museum",
-  // },
   {
     img: "museum.png",
     title: "Museum of Art",
@@ -193,12 +181,12 @@ const locations = [
   },
   {
     img: "sweets.png",
-    title: "Sweets factory",
+    title: "Sweets Factory",
     id: "sweets",
   },
   {
     img: "contest.png",
-    title: "Exhibition of animals",
+    title: "Animal Exhibition",
     id: "contest",
   },
   {
@@ -208,17 +196,17 @@ const locations = [
   },
   {
     img: "pickaxe.png",
-    title: "Coalmine",
+    title: "Coal Mine",
     id: "pickaxe",
   },
   {
     img: "building.png",
-    title: "Construction site",
+    title: "Construction Site",
     id: "building",
   },
   {
     img: "gas-station.png",
-    title: "Gas station",
+    title: "Gas Station",
     id: "gas",
   },
   {

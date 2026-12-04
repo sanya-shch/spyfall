@@ -1,7 +1,7 @@
 import type { Rng } from "./rng";
 import type { RoomCode } from "./types";
 
-/** No 0/O or 1/I, so codes survive being read aloud or typed from a screen. */
+// No 0/O or 1/I, so codes survive being read aloud or typed from a screen.
 export const ROOM_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 export const ROOM_CODE_LENGTH = 6;
 
@@ -17,7 +17,7 @@ export function generateRoomCode(rng: Rng): RoomCode {
   return code;
 }
 
-/** Forgiving user input: case, spaces and dashes do not matter. */
+// Forgiving user input: case, spaces and dashes do not matter.
 export function normalizeRoomCode(input: string): string {
   return input.toUpperCase().replace(/[\s-]+/g, "");
 }

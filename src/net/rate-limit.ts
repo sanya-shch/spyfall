@@ -1,11 +1,11 @@
 import type { Clock } from "./clock";
 
 export interface TokenBucket {
-  /** Returns `true` and spends a token, or `false` when the peer is too fast. */
+  // Returns `true` and spends a token, or `false` when the peer is too fast.
   take(): boolean;
 }
 
-/** Classic token bucket: bursts up to `capacity`, refills `perSecond` tokens. */
+// Classic token bucket: bursts up to `capacity`, refills `perSecond` tokens.
 export function createTokenBucket(
   clock: Clock,
   capacity: number,

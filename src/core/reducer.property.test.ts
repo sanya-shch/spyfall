@@ -1,6 +1,7 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
+import { checkRoomInvariants } from "./invariants";
 import { nameKey } from "./names";
 import { applyAction } from "./reducer";
 import { LIMITS } from "./rules";
@@ -41,10 +42,8 @@ const step: fc.Arbitrary<Step> = fc.record({
   n: fc.nat({ max: 99 }),
 });
 
-/**
- * Mostly well-formed actions from real players, plus the occasional stranger,
- * so both the happy paths and the rejections are exercised.
- */
+// Mostly well-formed actions from real players, plus the occasional stranger,
+// so both the happy paths and the rejections are exercised.
 function toAction(state: RoomState, s: Step, at: number): Action {
   const ids = state.players.map((p) => p.id);
   const pick = (i: number) =>
@@ -142,6 +141,8 @@ function toAction(state: RoomState, s: Step, at: number): Action {
 }
 
 function assertInvariants(prev: RoomState, next: RoomState) {
+  // The runtime checker used for restored state agrees with these assertions.
+  expect(checkRoomInvariants(next)).toBeNull();
   const ids = next.players.map((p) => p.id);
   expect(new Set(ids).size).toBe(ids.length);
   expect(ids.length).toBeLessThanOrEqual(LIMITS.maxPlayers);

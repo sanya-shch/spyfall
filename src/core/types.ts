@@ -5,7 +5,7 @@
  * peer-chosen id can never collide with `__proto__` or `constructor`.
  */
 
-/** Opaque, transport-authenticated player identity. */
+// Opaque, transport-authenticated player identity.
 export type PlayerId = string;
 export type RoomCode = string;
 
@@ -32,13 +32,13 @@ export interface BallotEntry {
   readonly ballot: Ballot;
 }
 
-/** The round clock is stored as data, never as a ticking counter. */
+// The round clock is stored as data, never as a ticking counter.
 export type Timer =
   | { readonly status: "running"; readonly deadlineAt: number }
   | { readonly status: "paused"; readonly remainingMs: number };
 
 export interface Round {
-  /** Players dealt into this round. Players who join later wait for the next. */
+  // Players dealt into this round. Players who join later wait for the next.
   readonly participants: readonly PlayerId[];
   readonly spyIds: readonly PlayerId[];
   readonly location: LocationRef;
@@ -51,7 +51,7 @@ export interface Vote {
   readonly accusedId: PlayerId;
   readonly accuserId: PlayerId;
   readonly ballots: readonly BallotEntry[];
-  /** Missing ballots after this time fail the vote, so nobody can stall a game. */
+  // Missing ballots after this time fail the vote, so nobody can stall a game.
   readonly deadlineAt: number;
 }
 
@@ -102,21 +102,20 @@ export interface RoundSummary {
   readonly endedAt: number;
 }
 
-/** Full, authoritative state. It contains secrets: only the host may hold it. */
+// Full, authoritative state. It contains secrets: only the host may hold it.
 export interface RoomState {
   readonly code: RoomCode;
-  /** Empty string once the last player has left. */
+  // Empty string once the last player has left.
   readonly hostId: PlayerId;
   readonly settings: RoomSettings;
   readonly players: readonly Player[];
   readonly banned: readonly PlayerId[];
   readonly stage: Stage;
   readonly lastRound: RoundSummary | null;
-  /** Incremented by exactly one on every accepted state change. */
+  // Incremented by exactly one on every accepted state change.
   readonly rev: number;
 }
 
-/** Output of the dealer: who is a spy, where everyone is. */
 export interface Deal {
   readonly spyIds: readonly PlayerId[];
   readonly location: LocationRef;
@@ -124,9 +123,9 @@ export interface Deal {
 }
 
 interface ActionBase {
-  /** Authenticated sender, set by the transport and never read from a payload. */
+  // Authenticated sender, set by the transport and never read from a payload.
   readonly by: PlayerId;
-  /** Host-stamped time in ms. The reducer never reads a clock itself. */
+  // Host-stamped time in ms. The reducer never reads a clock itself.
   readonly at: number;
 }
 
@@ -174,7 +173,7 @@ export const GAME_ERRORS = [
 
 export type GameError = (typeof GAME_ERRORS)[number];
 
-/** Facts for the UI (toasts, sounds). They never drive game logic. */
+// Facts for the UI (toasts, sounds). They never drive game logic.
 export type GameEvent =
   | { readonly type: "playerJoined"; readonly playerId: PlayerId }
   | { readonly type: "playerLeft"; readonly playerId: PlayerId }

@@ -19,14 +19,12 @@ export interface RoundView {
   readonly startedAt: number;
   readonly timer: Timer;
   readonly role: Role;
-  /** `null` for spies and spectators: that is the whole point of the game. */
+  // `null` for spies and spectators: that is the whole point of the game.
   readonly location: LocationRef | null;
 }
 
-/**
- * What one player may see. `projectFor` is the only thing that should ever be
- * sent to a peer; the full `RoomState` holds the spies and must stay on the host.
- */
+// What one player may see. `projectFor` is the only thing that should ever be
+// sent to a peer; the full `RoomState` holds the spies and must stay on the host.
 export interface RoomView {
   readonly code: RoomCode;
   readonly rev: number;
@@ -38,7 +36,7 @@ export interface RoomView {
   readonly phase: "lobby" | "playing" | "voting";
   readonly round: RoundView | null;
   readonly vote: Vote | null;
-  /** Spies and location are revealed here once the round is over. */
+  // Spies and location are revealed here once the round is over.
   readonly lastRound: RoundSummary | null;
 }
 

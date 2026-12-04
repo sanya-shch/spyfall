@@ -1,4 +1,4 @@
-/** WCAG 2 helpers, so button colours stay readable by construction. */
+// WCAG 2 helpers, so button colours stay readable by construction.
 
 const channel = (value: number) => {
   const c = value / 255;
@@ -74,10 +74,8 @@ function fromHsl(h: number, s: number, l: number): string {
     .join("")}`;
 }
 
-/**
- * Darkens `hex` just enough for white text on it to reach `min` contrast,
- * keeping its hue and saturation. Already readable colours are returned as is.
- */
+// Darkens `hex` just enough for white text on it to reach `min` contrast,
+// keeping its hue and saturation. Already readable colours are returned as is.
 export function readableUnderWhite(hex: string, min = 4.5): string {
   if (contrastRatio("#ffffff", hex) >= min) return hex;
   const [h, s, l] = toHsl(parse(hex));

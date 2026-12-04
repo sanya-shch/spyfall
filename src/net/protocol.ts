@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { GAME_ERRORS, LIMITS, type GameEvent, type RoomView } from "../core";
 
-/** Bump when the wire format changes incompatibly. */
+// Bump when the wire format changes incompatibly.
 export const PROTOCOL_VERSION = 1;
 
 const v = z.literal(PROTOCOL_VERSION);
@@ -10,7 +10,7 @@ const id = z.string().min(1).max(64);
 
 // --- guest -> host ------------------------------------------------------------
 
-/** What a player may ask for. The host adds identity, time and the deal. */
+// What a player may ask for. The host adds identity, time and the deal.
 export const IntentSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("leave") }),
   z.strictObject({ type: z.literal("kick"), target: id }),
@@ -58,10 +58,8 @@ const EVENT_TYPES = new Set([
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-/**
- * Light structural guard. The sender is the verified host, so this protects
- * against version skew and bugs rather than against an attacker.
- */
+// Light structural guard. The sender is the verified host, so this protects
+// against version skew and bugs rather than against an attacker.
 const isRoomView = (value: unknown): value is RoomView =>
   isRecord(value) &&
   typeof value.you === "string" &&
@@ -80,7 +78,7 @@ export const HostMessageSchema = z.discriminatedUnion("t", [
   z.strictObject({
     v,
     t: z.literal("state"),
-    /** Orders messages from one host session; presence-only updates keep `rev`. */
+    // Orders messages from one host session; presence-only updates keep `rev`.
     seq: z.number().int().min(0),
     hostNow: z.number(),
     online: z.array(id).max(LIMITS.maxPlayers),

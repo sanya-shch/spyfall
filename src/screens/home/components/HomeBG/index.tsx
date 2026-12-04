@@ -20,7 +20,6 @@ import "./style.css";
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>;
 
-/** Same cast as before: one red spy, a second spy, and a crowd of civilians. */
 const KINDS: readonly { Icon: Icon; red?: boolean }[] = [
   { Icon: SpySvg, red: true },
   { Icon: SpySvg },
@@ -33,17 +32,15 @@ const KINDS: readonly { Icon: Icon; red?: boolean }[] = [
   { Icon: UserSvg },
 ];
 
-// Geometry of the original design: 64px icons with 20px side margins, rows
-// 74px tall, tilted by 30 degrees and drifting at 52px/s.
+// Geometry: 64px icons with 20px side margins, rows 74px tall, tilted by
+// 30 degrees and drifting at 52px/s.
 const PITCH = 104;
 const ROW_HEIGHT = 74;
 const ANGLE = Math.PI / 6;
 const SPEED = 52;
 
-/**
- * Size of the tilted plane that fully covers a w×h viewport: the viewport's
- * bounding box in the rotated frame, plus one icon of margin on every side.
- */
+// Size of the tilted plane that fully covers a w×h viewport: the viewport's
+// bounding box in the rotated frame, plus one icon of margin on every side.
 export function planeFor(width: number, height: number) {
   const w = width * Math.cos(ANGLE) + height * Math.sin(ANGLE) + 2 * PITCH;
   const h = width * Math.sin(ANGLE) + height * Math.cos(ANGLE) + 2 * ROW_HEIGHT;

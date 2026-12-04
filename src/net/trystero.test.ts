@@ -4,7 +4,7 @@ import { createSeededRng } from "../core";
 import { LOCS } from "../core/testing";
 import { createManualClock } from "./clock";
 import { createGuestSession } from "./guest";
-import { createHostSession } from "./host";
+import { FAREWELL_MS, createHostSession } from "./host";
 import {
   type ActionLike,
   type RoomLike,
@@ -320,11 +320,13 @@ describe("Trystero adapter", () => {
   });
 
   it("bans through the library when the host kicks someone", async () => {
-    const { fake, host, joinGuest } = await playground();
+    const { fake, clock, host, joinGuest } = await playground();
     const guest = await joinGuest("Ann");
     await flush();
     const target = guest.getSnapshot().view?.you ?? "";
     host.send({ type: "kick", target });
+    await flush();
+    clock.advance(FAREWELL_MS);
     await flush();
     expect(guest.getSnapshot().status).toBe("kicked");
     expect(fake.rooms.get(host.roomId)?.[0]?.bans).toEqual([target]);

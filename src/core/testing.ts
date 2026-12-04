@@ -9,7 +9,7 @@ import type {
   RoomState,
 } from "./types";
 
-/** Shared fixtures for core tests. Not part of the public API. */
+// Shared fixtures for core tests. Not part of the public API.
 export const T0 = 1_000_000;
 export const pid = (n: number): PlayerId => `player-${n}`;
 export const LOCS: readonly LocationRef[] = Array.from(
@@ -35,7 +35,6 @@ export function expectError(result: ActionResult) {
   return result.error;
 }
 
-/** Applies actions in order and requires every one to be accepted. */
 export function run(state: RoomState, ...actions: Action[]): RoomState {
   let current = deepFreeze(state);
   for (const action of actions) {
@@ -44,7 +43,7 @@ export function run(state: RoomState, ...actions: Action[]): RoomState {
   return current;
 }
 
-/** Room with players `player-0` (host) … `player-(n-1)` in the lobby. */
+// Room with players `player-0` (host) … `player-(n-1)` in the lobby.
 export function lobbyOf(
   count: number,
   settings?: Partial<RoomSettings>
@@ -73,7 +72,7 @@ export function dealOf(spies: readonly PlayerId[], locationId = "loc-0"): Deal {
   };
 }
 
-/** Lobby of `count` players with a round already running at `T0`. */
+// Lobby of `count` players with a round already running at `T0`.
 export function playingOf(
   count: number,
   spies: readonly PlayerId[] = [pid(1)],

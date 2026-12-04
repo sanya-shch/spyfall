@@ -4,6 +4,17 @@ export const uk: Record<MessageKey, Entry> = {
   "lang.label": "Мова",
   "loader.label": "Завантаження",
 
+  "resume.title": "Незавершена гра",
+  "resume.activeTitle": "Ваша гра триває",
+  "resume.return": "Повернутися до гри",
+  "resume.host": "Ваша кімната {code} ще відкрита. Гравці можуть повернутися.",
+  "resume.guest": "Ви грали в кімнаті {code}.",
+  "resume.continue": "Продовжити",
+  "resume.discard": "Забути",
+  "resume.restoring": "Відновлюємо вашу гру…",
+  "resume.failed":
+    "Не вдалося відновити гру. Можливо, вона завершилась, або цей браузер більше не може її вести.",
+
   "notFound.title": "Сторінку не знайдено",
   "notFound.home": "На головну",
 
@@ -152,6 +163,9 @@ export const uk: Record<MessageKey, Entry> = {
 
   "status.connecting":
     "Шукаємо хоста… Якщо довго, попросіть його не закривати вкладку.",
+  "status.slow":
+    "Хоста досі не знайдено. Перевірте, що його вкладка відкрита і що ваша мережа дозволяє прямі з'єднання (деякі VPN та суворі мережі їх блокують).",
+  "status.reconnect": "Спробувати ще раз",
   "status.cancel": "Скасувати",
   "status.back": "На початок",
   "status.retryLabel": "інше ім'я",

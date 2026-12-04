@@ -1,7 +1,5 @@
-/**
- * jsdom does not implement the modal <dialog> API. This minimal stand-in
- * tracks `open` and fires `close`, which is all the components rely on.
- */
+// jsdom does not implement the modal <dialog> API. This minimal stand-in tracks
+// `open` and fires `close`, which is all the components rely on.
 if (typeof HTMLDialogElement !== "undefined") {
   const proto = HTMLDialogElement.prototype;
   if (typeof proto.showModal !== "function") {

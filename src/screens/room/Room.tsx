@@ -20,7 +20,6 @@ interface Props {
   onLeave: () => void;
 }
 
-/** The whole in-room experience, driven by one session snapshot. */
 export function Room({ active, onLeave }: Props) {
   const { session, kind, guest, roomId } = active;
   const { t } = useI18n();
@@ -37,7 +36,14 @@ export function Room({ active, onLeave }: Props) {
     status === "closed" ||
     status === "rejected";
   if (blocked) {
-    return <StatusScreen snapshot={snapshot} guest={guest} onLeave={onLeave} />;
+    return (
+      <StatusScreen
+        snapshot={snapshot}
+        guest={guest}
+        onLeave={onLeave}
+        onRetry={() => window.location.reload()}
+      />
+    );
   }
 
   const hostNow = () => session.hostNow();

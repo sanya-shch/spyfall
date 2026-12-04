@@ -114,7 +114,7 @@ export function createMemoryNetwork() {
       return {
         role: "host",
         ready: Promise.resolve({ selfId: userId, roomId }),
-        sendToGuest(to, message) {
+        async sendToGuest(to, message) {
           const guest = guests.get(to);
           if (!node.connected || !guest || !live(guest)) return;
           const payload = clone(message);
@@ -160,7 +160,7 @@ export function createMemoryNetwork() {
         role: "guest",
         hostId,
         ready: Promise.resolve({ selfId: userId, roomId }),
-        sendToHost(message) {
+        async sendToHost(message) {
           const target = host;
           if (!target?.connected || !live(node)) return;
           const payload = clone(message);
@@ -181,7 +181,6 @@ export function createMemoryNetwork() {
       };
     },
 
-    /** Simulates a dropped connection for a host or a guest. */
     disconnect(userId: string) {
       if (host?.id === userId) {
         if (!host.connected) return;
@@ -218,7 +217,7 @@ export function createMemoryNetwork() {
       if (guest && !guest.connected) connectGuest(guest);
     },
 
-    /** Resolves once every queued delivery (and what it triggers) is done. */
+    // Resolves once every queued delivery (and what it triggers) is done.
     flush: () => new Promise<void>((resolve) => setTimeout(resolve, 0)),
   };
 

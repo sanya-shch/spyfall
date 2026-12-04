@@ -5,7 +5,6 @@ import { useI18n } from "../../i18n";
 
 const images = IMAGES as Record<string, string>;
 
-/** What happened in the last round, with the secrets finally revealed. */
 export function ResultCard({ view }: { view: RoomView }) {
   const { t, place } = useI18n();
   const summary = view.lastRound;

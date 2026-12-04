@@ -7,7 +7,6 @@ interface Props {
   type?: "button" | "submit";
 }
 
-/** Outlined "neon" button used for the primary calls to action. */
 const Button = ({ text, color, onClick, type = "button" }: Props) => (
   <button
     type={type}

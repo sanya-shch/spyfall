@@ -19,6 +19,6 @@ export function sanitizeName(raw: unknown): string | null {
   return cleaned;
 }
 
-/** Case- and compatibility-insensitive key for "is this name taken?". */
+// Case- and compatibility-insensitive key for "is this name taken?".
 export const nameKey = (name: string): string =>
   name.normalize("NFKC").toLowerCase();

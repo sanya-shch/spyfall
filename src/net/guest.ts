@@ -18,16 +18,15 @@ export interface GuestSessionOptions {
   readonly transport: GuestTransport;
   readonly clock: Clock;
   readonly name: string;
-  /** How often to refresh the host clock estimate. */
   readonly pingEveryMs?: number;
 }
 
 export interface GuestSession extends Session {
-  /** (Re)sends the join request, e.g. with a different name after `nameTaken`. */
+  // (Re)sends the join request, e.g. with a different name after `nameTaken`.
   join(name: string): void;
 }
 
-/** Statuses after which the host will not talk to us again. */
+// Statuses after which the host will not talk to us again.
 const TERMINAL: ReadonlySet<SessionStatus> = new Set([
   "rejected",
   "kicked",
@@ -63,14 +62,20 @@ export async function createGuestSession(
     store.set({ status, ...extra });
   const isTerminal = () => TERMINAL.has(store.get().status);
 
-  const sendJoin = () =>
-    transport.sendToHost({ v: PROTOCOL_VERSION, t: "join", name });
+  // Sends still in flight, so `close()` can let a final "leave" go out first.
+  const pending = new Set<Promise<void>>();
+  const post = (message: unknown) => {
+    const p = transport.sendToHost(message).finally(() => pending.delete(p));
+    pending.add(p);
+  };
+
+  const sendJoin = () => post({ v: PROTOCOL_VERSION, t: "join", name });
 
   function ping() {
     if (closed || !hostOnline) return;
     const n = pingCount++;
     pings.set(n, clock.now());
-    transport.sendToHost({ v: PROTOCOL_VERSION, t: "ping", n });
+    post({ v: PROTOCOL_VERSION, t: "ping", n });
     pingTimer?.();
     pingTimer = clock.setTimeout(ping, pingEveryMs);
   }
@@ -158,7 +163,7 @@ export async function createGuestSession(
     subscribe: store.subscribe,
     send(intent: Intent) {
       if (store.get().status === "joined") {
-        transport.sendToHost({ v: PROTOCOL_VERSION, t: "intent", intent });
+        post({ v: PROTOCOL_VERSION, t: "intent", intent });
       }
     },
     join(next: string) {
@@ -174,6 +179,7 @@ export async function createGuestSession(
       closed = true;
       pingTimer?.();
       for (const off of unsubscribers) off();
+      await Promise.allSettled([...pending]);
       await transport.close();
     },
   };

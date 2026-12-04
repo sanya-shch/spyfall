@@ -1,5 +1,4 @@
 import spy from "./spy.png";
-// import spyWebp from './spy.webp';
 
 import beach from "./places/beach.png";
 import cinema from "./places/cinema.png";

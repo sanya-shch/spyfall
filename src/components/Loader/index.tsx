@@ -9,7 +9,7 @@ interface Props {
   isFullScreen?: boolean;
 }
 
-/** Spinner that only appears after `delay` ms, so fast loads never flash. */
+// Spinner that only appears after `delay` ms, so fast loads never flash.
 const Loader = ({ delay = 0, isFullScreen = true }: Props) => {
   const [ready, setReady] = useState(false);
   const { t } = useI18n();

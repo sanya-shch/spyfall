@@ -10,7 +10,7 @@ const PITCH = 104;
 const ROW = 74;
 const ANGLE = Math.PI / 6;
 
-/** Can every point of a w×h screen be reached by the tilted plane? */
+// Can every point of a w×h screen be reached by the tilted plane?
 function covers(w: number, h: number) {
   const { cols, rows } = planeFor(w, h);
   const [pw, ph] = [cols * PITCH, rows * ROW];
