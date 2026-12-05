@@ -134,3 +134,22 @@ describe("ErrorBoundary", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 });
+
+describe("sound toggle", () => {
+  it("turns sounds off and on, remembers it and is labelled", async () => {
+    at("/", "en");
+    const u = userEvent.setup();
+    const toggle = await screen.findByRole("button", {
+      name: "Sounds and vibration",
+    });
+    expect(toggle.getAttribute("aria-pressed")).toBe("true");
+
+    await u.click(toggle);
+    expect(toggle.getAttribute("aria-pressed")).toBe("false");
+    expect(localStorage.getItem("spyfall:feedback")).toBe("off");
+
+    await u.click(toggle);
+    expect(toggle.getAttribute("aria-pressed")).toBe("true");
+    expect(localStorage.getItem("spyfall:feedback")).toBe("on");
+  });
+});

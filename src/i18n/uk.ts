@@ -2,6 +2,9 @@ import type { Entry, MessageKey } from "./en";
 
 export const uk: Record<MessageKey, Entry> = {
   "lang.label": "Мова",
+  "feedback.label": "Звуки та вібрація",
+  "feedback.on": "Звуки увімкнено",
+  "feedback.off": "Звуки вимкнено",
   "loader.label": "Завантаження",
 
   "resume.title": "Незавершена гра",

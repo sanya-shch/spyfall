@@ -11,6 +11,9 @@ export type Entry =
 // English is the source of truth: other languages must define the same keys.
 export const en = {
   "lang.label": "Language",
+  "feedback.label": "Sounds and vibration",
+  "feedback.on": "Sounds on",
+  "feedback.off": "Sounds off",
   "loader.label": "Loading",
 
   "resume.title": "Unfinished game",

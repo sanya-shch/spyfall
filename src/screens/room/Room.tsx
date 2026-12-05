@@ -11,6 +11,7 @@ import { Lobby } from "./Lobby";
 import { RoundPanel } from "./RoundPanel";
 import { StatusScreen } from "./StatusScreen";
 import { VoteDialog } from "./VoteDialog";
+import { useRoomFeedback } from "./useRoomFeedback";
 import { useRoomToasts } from "./useRoomToasts";
 
 import "./room.css";
@@ -25,6 +26,7 @@ export function Room({ active, onLeave }: Props) {
   const { t } = useI18n();
   const snapshot = useSession(session);
   useRoomToasts(snapshot);
+  useRoomFeedback(snapshot);
   const [leaving, setLeaving] = useState(false);
   const online = useMemo(() => new Set(snapshot.online), [snapshot.online]);
   const { view, status } = snapshot;
