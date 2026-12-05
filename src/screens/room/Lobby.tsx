@@ -17,7 +17,9 @@ interface Props {
   send: (intent: Intent) => void;
 }
 
-const ROUND_MINUTES = [5, 8, 10, 15] as const;
+// The host steps through whole minutes; the rules allow a wider range.
+const MIN_MINUTES = 1;
+const MAX_MINUTES = 15;
 
 export function Lobby({ view, online, inviteUrl, send }: Props) {
   const { t } = useI18n();
@@ -25,6 +27,8 @@ export function Lobby({ view, online, inviteUrl, send }: Props) {
   const [kickTarget, setKickTarget] = useState<PlayerId | null>(null);
   const missing = Math.max(0, view.minPlayers - view.players.length);
   const roundMinutes = view.settings.roundMs / 60_000;
+  const setMinutes = (minutes: number) =>
+    send({ type: "updateSettings", settings: { roundMs: minutes * 60_000 } });
   const kickName = view.players.find((p) => p.id === kickTarget)?.name ?? "";
 
   return (
@@ -66,22 +70,35 @@ export function Lobby({ view, online, inviteUrl, send }: Props) {
             </fieldset>
             <fieldset>
               <legend>{t("settings.length")}</legend>
-              {ROUND_MINUTES.map((minutes) => (
-                <label key={minutes} className="choice">
-                  <input
-                    type="radio"
-                    name="minutes"
-                    checked={roundMinutes === minutes}
-                    onChange={() =>
-                      send({
-                        type: "updateSettings",
-                        settings: { roundMs: minutes * 60_000 },
-                      })
-                    }
-                  />
-                  {t("settings.minutesShort", { count: minutes })}
-                </label>
-              ))}
+              <div className="stepper">
+                <button
+                  type="button"
+                  aria-label={t("settings.shorter")}
+                  disabled={roundMinutes <= MIN_MINUTES}
+                  onClick={() =>
+                    setMinutes(
+                      Math.max(MIN_MINUTES, Math.ceil(roundMinutes) - 1)
+                    )
+                  }
+                >
+                  −
+                </button>
+                <output aria-live="polite">
+                  {t("settings.minutesShort", { count: roundMinutes })}
+                </output>
+                <button
+                  type="button"
+                  aria-label={t("settings.longer")}
+                  disabled={roundMinutes >= MAX_MINUTES}
+                  onClick={() =>
+                    setMinutes(
+                      Math.min(MAX_MINUTES, Math.floor(roundMinutes) + 1)
+                    )
+                  }
+                >
+                  +
+                </button>
+              </div>
             </fieldset>
           </>
         ) : (

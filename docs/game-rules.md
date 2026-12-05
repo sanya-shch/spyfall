@@ -9,7 +9,8 @@ is injected, and every result is plain JSON.
 - 3+ players; 5+ with two spies. At most 12 per room.
 - One round: the dealer picks the spy (or two) and a secret location from a
   list of 30. Civilians know the location, spies do not.
-- Clock: 10 minutes, paused while a vote is open.
+- Clock: 10 minutes by default, paused while a vote is open. The host can set
+  it from 1 to 15 minutes in the lobby, one minute per step.
 - Anyone may accuse another player. Everyone except the accused votes.
   The vote only succeeds if it is **unanimous**; otherwise the clock resumes.
   A vote open for 60 seconds fails on its own (silent voters count as "not a

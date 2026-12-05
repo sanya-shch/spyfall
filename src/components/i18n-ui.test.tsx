@@ -113,6 +113,10 @@ describe("ErrorBoundary", () => {
 
   it("shows a way out instead of a blank page", () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    // React rethrows a render error as a window error event, which jsdom would
+    // print as an uncaught exception even though the boundary handles it.
+    const swallow = (event: ErrorEvent) => event.preventDefault();
+    window.addEventListener("error", swallow);
     render(
       <ErrorBoundary title="Oops" action="Reload">
         <Boom />
@@ -121,6 +125,7 @@ describe("ErrorBoundary", () => {
     expect(screen.getByRole("alert").textContent).toContain("Oops");
     expect(screen.getByRole("button", { name: "Reload" })).toBeTruthy();
     expect(log).toHaveBeenCalled();
+    window.removeEventListener("error", swallow);
     log.mockRestore();
   });
 

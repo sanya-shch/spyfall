@@ -88,6 +88,8 @@ export const en = {
   "settings.spies": "Spies",
   "settings.length": "Round length",
   "settings.minutesShort": "{count} min",
+  "settings.shorter": "Shorter round",
+  "settings.longer": "Longer round",
   "settings.spyCount": { one: "{count} spy", other: "{count} spies" },
   "settings.minutes": { one: "{count} minute", other: "{count} minutes" },
   "settings.summary": "{spies}, {minutes} per round",

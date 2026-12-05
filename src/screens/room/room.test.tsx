@@ -160,6 +160,29 @@ describe("lobby", () => {
     expect(screen.getByText(/minimum 5 players/i)).toBeTruthy();
   });
 
+  it("lets the host step the round length one minute at a time", async () => {
+    const s = await setup(1);
+    s.renderAs(HOST);
+    const u = user();
+    await u.click(screen.getByRole("button", { name: "Shorter round" }));
+    await s.settle();
+    expect(s.state().settings.roundMs).toBe(9 * 60_000);
+    expect(screen.getByText("9 min")).toBeTruthy();
+
+    for (let i = 0; i < 12; i += 1) {
+      await u.click(screen.getByRole("button", { name: "Shorter round" }));
+      await s.settle();
+    }
+    expect(s.state().settings.roundMs).toBe(60_000);
+    expect(
+      (
+        screen.getByRole("button", {
+          name: "Shorter round",
+        }) as HTMLButtonElement
+      ).disabled
+    ).toBe(true);
+  });
+
   it("kicks a player after confirmation", async () => {
     const s = await setup(2);
     s.renderAs(HOST);

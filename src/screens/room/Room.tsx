@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useSession } from "../../app/hooks";
 import type { ActiveSession } from "../../app/live";
 import { buildInviteUrl } from "../../app/invite";
+import { useWakeLock } from "../../app/wake-lock";
 import GradientButton from "../../components/GradientButton";
 import { ConfirmDialog } from "../../components/Modal";
 import { useI18n } from "../../i18n";
@@ -27,6 +28,7 @@ export function Room({ active, onLeave }: Props) {
   const snapshot = useSession(session);
   useRoomToasts(snapshot);
   useRoomFeedback(snapshot);
+  useWakeLock();
   const [leaving, setLeaving] = useState(false);
   const online = useMemo(() => new Set(snapshot.online), [snapshot.online]);
   const { view, status } = snapshot;

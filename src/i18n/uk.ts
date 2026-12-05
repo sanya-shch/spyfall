@@ -83,6 +83,8 @@ export const uk: Record<MessageKey, Entry> = {
   "settings.spies": "Шпигуни",
   "settings.length": "Тривалість раунду",
   "settings.minutesShort": "{count} хв",
+  "settings.shorter": "Коротший раунд",
+  "settings.longer": "Довший раунд",
   "settings.spyCount": {
     one: "{count} шпигун",
     few: "{count} шпигуни",
