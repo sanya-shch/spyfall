@@ -5,6 +5,10 @@ the secret location, and the spy has to find out where they are before the
 others expose them. Play with friends in a few clicks, no account and no
 server: the browsers talk to each other directly.
 
+![home](docs/screenshots/home.png)
+![room-setup](docs/screenshots/room-setup.png)
+![round-spy](docs/screenshots/round-spy.png)
+
 ## How to play
 
 1. One player clicks **Host game**, enters a name and shares the invite link

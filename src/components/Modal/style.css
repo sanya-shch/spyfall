@@ -1,85 +1,109 @@
 dialog.modal {
   margin: auto;
   padding: 0;
-  border: none;
+  border: 1px solid rgba(255, 255, 255, 0.12);
   background: transparent;
-  color: #dcddd8;
-  max-width: min(520px, 100vw - 24px);
-  width: 100%;
+  color: #eef1ed;
+  width: min(560px, calc(100vw - 24px));
+  max-width: 560px;
+  max-height: min(88dvh, 900px);
   overflow: visible;
 }
 
 dialog.modal:focus {
   outline: none;
 }
-
 dialog.modal::backdrop {
-  background-color: rgba(0, 0, 0, 0.65);
-  backdrop-filter: blur(2px);
+  background: rgba(8, 12, 15, 0.76);
+  backdrop-filter: blur(7px);
 }
 
 dialog.modal .modal-content {
-  background-color: #313131;
-  border-radius: 28px;
+  display: flex;
+  flex-direction: column;
+  max-height: min(88dvh, 900px);
+  overflow: hidden;
+  background: linear-gradient(155deg, #343b3d, #252b2e 75%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 24px;
   padding: 8px 8px 12px;
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
 }
 
 dialog.modal .modal-header {
   display: flex;
+  flex: none;
   justify-content: space-between;
   align-items: center;
-  padding: 8px 16px;
+  gap: 12px;
+  padding: 10px 14px 12px;
   user-select: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 dialog.modal .modal-header h2 {
-  font-size: 1.5rem;
-  font-weight: 700;
+  font-size: clamp(1.15rem, 3vw, 1.45rem);
+  line-height: 1.25;
+  font-weight: 800;
 }
 
 dialog.modal .close-btn {
-  background: transparent;
-  border: none;
-  display: flex;
-  align-items: center;
-  padding: 6px;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: grid;
+  place-items: center;
   cursor: pointer;
   border-radius: 50%;
+  transition:
+    background 0.16s ease,
+    transform 0.16s ease;
 }
-
+dialog.modal .close-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  transform: rotate(90deg);
+}
 dialog.modal .close-btn svg {
-  fill: #dcddd8;
-  width: 22px;
-  height: 22px;
+  fill: #eef1ed;
+  width: 19px;
+  height: 19px;
 }
-
 dialog.modal .close-btn:focus-visible {
   outline: 3px solid #00dfc4;
+  outline-offset: 2px;
 }
 
 dialog.modal .modal-body {
-  padding: 0 16px 8px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 14px 8px;
+  scrollbar-gutter: stable;
+  -webkit-overflow-scrolling: touch;
 }
 
 dialog.modal .modal-description {
-  font-size: 1.15rem;
-  border-top: 1px solid #dcddd8;
-  border-bottom: 1px solid #dcddd8;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: #e1e7e2;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
   padding: 12px 0;
-  margin-bottom: 8px;
+  margin-bottom: 14px;
 }
 
 dialog.modal .modal-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 10px;
   justify-content: center;
 }
-
 dialog.modal .modal-actions .ripple-btn {
-  flex: 1 1 180px;
-  margin: 6px 0;
+  flex: 1 1 160px;
+  min-height: 48px;
+  margin: 3px 0;
 }
 
 body:has(dialog.modal[open]) {
@@ -88,13 +112,90 @@ body:has(dialog.modal[open]) {
 
 @media (prefers-reduced-motion: no-preference) {
   dialog.modal[open] .modal-content {
-    animation: modal-in 0.18s ease-out;
+    animation: modal-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 }
-
 @keyframes modal-in {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.98);
+    transform: translateY(12px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 600px) {
+  /* The dialog tracks the visual viewport, not just the layout viewport.
+     This keeps the sheet above the iOS/Android keyboard when it appears. */
+  dialog.modal:not([open]) {
+    display: none;
+  }
+
+  dialog.modal {
+    position: fixed;
+    inset: var(--modal-vv-top, 0px) 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: stretch;
+    width: 100%;
+    max-width: none;
+    height: var(--modal-vv-height, 100dvh);
+    max-height: none;
+    margin: 0;
+    border: 0;
+    overflow: hidden;
+    background: transparent;
+  }
+
+  dialog.modal .modal-content {
+    flex: 0 1 auto;
+    width: 100%;
+    max-height: calc(
+      var(--modal-vv-height, 100dvh) - env(safe-area-inset-top, 0px)
+    );
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-bottom: 0;
+    border-radius: 22px 22px 0 0;
+    padding: 6px 6px calc(10px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.3);
+  }
+
+  dialog.modal .modal-header {
+    padding: 8px 10px 10px;
+  }
+  dialog.modal .modal-header h2 {
+    font-size: 1.15rem;
+  }
+  dialog.modal .modal-body {
+    padding: 12px 9px 6px;
+  }
+  dialog.modal .modal-actions {
+    flex-direction: column;
+  }
+  dialog.modal .modal-actions .ripple-btn {
+    width: 100%;
+    flex-basis: auto;
+  }
+
+  /* The spy's location picker is deliberately a full-screen mobile flow. */
+  dialog.modal.modal--mobile-fullscreen {
+    justify-content: stretch;
+  }
+  dialog.modal.modal--mobile-fullscreen .modal-content {
+    flex: 1 1 auto;
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    border: 0;
+    border-radius: 0;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  dialog.modal.modal--mobile-fullscreen .modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
   }
 }

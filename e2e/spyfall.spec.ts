@@ -12,7 +12,7 @@ import {
   seats,
 } from "./helpers";
 
-/** Host plus `guests`, all seated in one lobby. */
+// Host plus `guests`, all seated in one lobby.
 async function lobby(
   browser: Parameters<typeof newPlayer>[0],
   guests: string[]

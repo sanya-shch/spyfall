@@ -10,7 +10,7 @@ import { WebSocketServer } from "ws";
 export function startRelay(port = 7777) {
   const events = [];
   const subscriptions = new Map(); // socket -> Map(subId -> filters)
-  /** Message counts by type, printed every few seconds when RELAY_DEBUG is set. */
+  // Message counts by type, printed every few seconds when RELAY_DEBUG is set.
   const stats = { connections: 0 };
   if (process.env.RELAY_DEBUG) {
     setInterval(

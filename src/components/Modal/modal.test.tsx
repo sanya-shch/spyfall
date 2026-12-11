@@ -71,16 +71,18 @@ describe("Modal", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it("has no close button when it cannot be dismissed", () => {
+  it("has no close button and ignores backdrop clicks when it cannot be dismissed", () => {
     render(
       <Modal open title="T">
         x
       </Modal>
     );
     expect(screen.queryByRole("button", { name: "Close" })).toBeNull();
+    const dialog = screen.getByRole("dialog");
     const escape = new Event("cancel", { cancelable: true });
-    fireEvent(screen.getByRole("dialog"), escape);
+    fireEvent(dialog, escape);
     expect(escape.defaultPrevented).toBe(true);
+    fireEvent.click(dialog);
     expect(screen.getByRole("dialog")).toBeTruthy();
   });
 });

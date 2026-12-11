@@ -1,4 +1,5 @@
 import { GRADIENTS } from "../../app/palette";
+import { IMAGES } from "../../assets/images";
 import { useState } from "react";
 
 import GradientButton from "../../components/GradientButton";
@@ -32,12 +33,22 @@ export function GuessDialog({ open, locations, onGuess, onClose }: Props) {
     .sort((a, b) => a.title.localeCompare(b.title, locale));
 
   return (
-    <Modal open={open} title={t("guess.title")} onClose={close}>
+    <Modal
+      open={open}
+      title={t("guess.title")}
+      onClose={close}
+      mobileFullScreen
+    >
       {selected ? (
         <>
-          <p className="modal-description">
-            {t("guess.confirm", { place: place(selected.id, selected.title) })}
-          </p>
+          <div className="guess-confirm-card">
+            <img src={(IMAGES as Record<string, string>)[selected.id]} alt="" />
+            <p className="modal-description">
+              {t("guess.confirm", {
+                place: place(selected.id, selected.title),
+              })}
+            </p>
+          </div>
           <div className="modal-actions">
             <GradientButton
               colorOne={GRADIENTS.blue.from}
@@ -62,8 +73,22 @@ export function GuessDialog({ open, locations, onGuess, onClose }: Props) {
         <ul className="guess-list">
           {options.map(({ location, title }) => (
             <li key={location.id}>
-              <button type="button" onClick={() => setSelected(location)}>
-                {title}
+              <button
+                type="button"
+                className="guess-card"
+                onClick={() => setSelected(location)}
+              >
+                <span className="guess-card-image">
+                  <img
+                    src={(IMAGES as Record<string, string>)[location.id]}
+                    alt=""
+                    loading="lazy"
+                  />
+                </span>
+                <span className="guess-card-title">{title}</span>
+                <span className="guess-card-hint" aria-hidden="true">
+                  ↗
+                </span>
               </button>
             </li>
           ))}

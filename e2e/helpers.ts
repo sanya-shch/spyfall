@@ -5,7 +5,7 @@ export interface Player {
   readonly page: Page;
 }
 
-/** Every player gets their own browser context: separate storage, separate identity. */
+// Every player gets their own browser context: separate storage, separate identity.
 export async function newPlayer(
   browser: Browser,
   name: string
@@ -41,7 +41,7 @@ export const playersPanel = (page: Page) =>
 export const playerRow = (page: Page, name: string) =>
   playersPanel(page).getByRole("listitem").filter({ hasText: name });
 
-/** Waits until everyone sees every name in the lobby. */
+// Waits until everyone sees every name in the lobby.
 export async function expectLobby(players: Player[]): Promise<void> {
   for (const { page } of players) {
     for (const { name } of players) {
@@ -55,7 +55,7 @@ export interface Seats {
   civilians: Player[];
 }
 
-/** After a round starts: who is the spy, as shown on their own screen. */
+// After a round starts: who is the spy, as shown on their own screen.
 export async function seats(players: Player[]): Promise<Seats> {
   for (const { page } of players)
     await expect(page.getByRole("timer")).toBeVisible();

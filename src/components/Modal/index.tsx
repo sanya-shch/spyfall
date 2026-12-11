@@ -12,11 +12,19 @@ interface ModalProps {
   children: ReactNode;
   // Omit for a dialog that can only be closed by the state that opened it.
   onClose?: () => void;
+  // Use the full visual viewport on mobile instead of the bottom-sheet layout.
+  mobileFullScreen?: boolean;
 }
 
 // Accessible modal on the native <dialog> element: focus is trapped, Escape and
 // `aria-modal` come from the platform, and the page behind is inert.
-export function Modal({ open, title, children, onClose }: ModalProps) {
+export function Modal({
+  open,
+  title,
+  children,
+  onClose,
+  mobileFullScreen = false,
+}: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const { t } = useI18n();
@@ -24,6 +32,19 @@ export function Modal({ open, title, children, onClose }: ModalProps) {
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
+
+    // `dvh` handles most browsers, while VisualViewport also tracks the
+    // actually visible area when the on-screen keyboard opens on mobile.
+    const viewport = window.visualViewport;
+    const updateViewport = () => {
+      if (!viewport) return;
+      dialog.style.setProperty("--modal-vv-height", `${viewport.height}px`);
+      dialog.style.setProperty("--modal-vv-top", `${viewport.offsetTop}px`);
+    };
+    updateViewport();
+    viewport?.addEventListener("resize", updateViewport);
+    viewport?.addEventListener("scroll", updateViewport);
+
     if (open && !dialog.open) {
       dialog.showModal();
       // showModal() focuses the first control, which can be a decisive button
@@ -31,12 +52,19 @@ export function Modal({ open, title, children, onClose }: ModalProps) {
       dialog.focus({ preventScroll: true });
     }
     if (!open && dialog.open) dialog.close();
+
+    return () => {
+      viewport?.removeEventListener("resize", updateViewport);
+      viewport?.removeEventListener("scroll", updateViewport);
+      dialog.style.removeProperty("--modal-vv-height");
+      dialog.style.removeProperty("--modal-vv-top");
+    };
   }, [open]);
 
   return (
     <dialog
       ref={ref}
-      className="modal"
+      className={`modal${mobileFullScreen ? " modal--mobile-fullscreen" : ""}`}
       tabIndex={-1}
       aria-labelledby={titleId}
       onCancel={(event) => {

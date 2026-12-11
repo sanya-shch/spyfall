@@ -13,7 +13,7 @@ test.skip(
 );
 
 const OUT = "docs/screenshots";
-/** Toasts are transient noise in a screenshot: close them first. */
+// Toasts are transient noise in a screenshot: close them first.
 async function shot(page: Page, name: string) {
   // Toasts come and go by themselves, so always click whichever one is first.
   while ((await page.locator(".toast-close").count()) > 0) {

@@ -1,6 +1,6 @@
 import type { LaunchOptions } from "@playwright/test";
 
-/** Shared by the Playwright config and the preflight check. */
+// Shared by the Playwright config and the preflight check.
 export const launchOptions: LaunchOptions = {
   ...(process.env.CHROMIUM_PATH
     ? { executablePath: process.env.CHROMIUM_PATH }
